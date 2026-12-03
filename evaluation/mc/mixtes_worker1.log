@@ -1,0 +1,34 @@
+Simulateur prêt (racine : C:\Users\LENOVO\Downloads\Simulateur (1)\Simulateur\Simulateur)
+[Warning: Directory already exists.] 
+[> In run_mc_campaign (line 21)
+In radar_job_mixtes1 (line 5)
+In run (line 100)] 
+S2_clair_C_ARS548_s01              116.6 s
+S2_clair_R3_s01                    263.9 s
+S2_fumee_R1_s01                     80.5 s
+S2_fumee_R4_s01                    125.1 s
+S3_clair_R2_s01                    142.8 s
+S3b_clair_C_ARS548_s01             160.5 s
+S3b_clair_R3_s01                   170.2 s
+S2_clair_R1_s02                     69.4 s
+S2_clair_R4_s02                    116.9 s
+S2_fumee_R2_s02                     86.5 s
+S3_clair_C_ARS548_s02              104.4 s
+S3_clair_R3_s02                    145.5 s
+S3b_clair_R1_s02                   121.9 s
+S3b_clair_R4_s02                   113.1 s
+S2_clair_R2_s03                     58.2 s
+S2_fumee_C_ARS548_s03               32.6 s
+S2_fumee_R3_s03                     67.9 s
+S3_clair_R1_s03                     77.3 s
+S3_clair_R4_s03                     80.1 s
+S3b_clair_R2_s03                    79.1 s
+S2_clair_C_ARS548_s04               35.8 s
+S2_clair_R3_s04                    132.3 s
+S2_fumee_R1_s04                     45.9 s
+S2_fumee_R4_s04                     72.1 s
+S3_clair_R2_s04                     79.6 s
+S3b_clair_C_ARS548_s04              77.8 s
+S3b_clair_R3_s04                    98.0 s
+RESTANT 0 / 80
+FIN TRAVAILLEUR 1

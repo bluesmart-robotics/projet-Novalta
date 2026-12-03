@@ -1,0 +1,7 @@
+capteur;reference;prix_eur;masse_kg;puissance_W;rate_Hz;dmin_S2_pylone_fumee07;preavis_S2_pylone_fumee07;menaces_vues;preavis_min_s;ok_preavis_2s2
+C;C - Radar : radar 77 GHz + caméra télé + thermique;6949.12280701754;1.13;43.5;30;96.293148610033;5.64618458553131;3/3;5.64618458553131;1
+B;B - LiDAR : LiDAR avant + stéréo + radar 60 GHz;3338.42105263158;1.08;36;30;31.8765464679193;1.0461845855313;3/3;1.0461845855313;0
+L1;L1 - LiDAR empilés : 2 x M1 Plus (+8,5° / -8,5°);5526.31578947368;1.63;50;10;91.4829322081333;5.2998488900324;3/3;5.2998488900324;1
+L2;L2 - Tout temps : radar 77 GHz + 2 x EMX empilés (+6° / -6°);8391.82456140351;2.15;70;20;101.829544674777;6.07080522029674;3/3;6.07080522029674;1
+L3;L3 - Haute résolution + flancs : EM4 frontal + 2 x E1R latéraux;8767.70175438597;2.24;80;10;152.490145722186;9.69236917106261;3/3;9.69236917106261;1
+L4;L4 - Frontal + 360° : M2 frontal + Fairy 96 sous le plateau;5683.31578947368;1.29;45;10;101.26793303786;6.04236917106261;3/3;6.04236917106261;1

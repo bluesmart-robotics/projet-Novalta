@@ -1,0 +1,9 @@
+*.slx binary
+*.mdl binary
+*.mat binary
+*.mlx binary
+*.fig binary
+*.xlsx binary
+*.pptx binary
+*.png binary
+*.pdf binary

@@ -1,0 +1,85 @@
+
+[S2_pylone] 3 menaces : conducteur_1_1, conducteur_1_2, conducteur_1_3
+  C                 première détection la plus tardive :   100 m   (16.7 s de calcul)
+  B                 première détection la plus tardive :    77 m   (15.4 s de calcul)
+  L1                première détection la plus tardive :   180 m   (19.9 s de calcul)
+  L2                première détection la plus tardive :   200 m   (46.7 s de calcul)
+  L3                première détection la plus tardive :   296 m   (55.3 s de calcul)
+  L4                première détection la plus tardive :   200 m   (26.6 s de calcul)
+
+[S3_intrus] 1 menaces : drone_intrus
+  C                 première détection la plus tardive :   153 m   (4.2 s de calcul)
+  B                 première détection la plus tardive :    59 m   (5.7 s de calcul)
+  L1                première détection la plus tardive :   200 m   (2.8 s de calcul)
+  L2                première détection la plus tardive :   282 m   (7.1 s de calcul)
+  L3                première détection la plus tardive :   289 m   (14.0 s de calcul)
+  L4                première détection la plus tardive :   249 m   (4.2 s de calcul)
+
+[S3b_oiseaux] 8 menaces : goeland_1, goeland_2, goeland_3, goeland_4, goeland_5, goeland_6, goeland_7, goeland_8
+  C                 première détection la plus tardive :    69 m   (3.5 s de calcul)
+  B                 première détection la plus tardive :    60 m   (4.3 s de calcul)
+  L1                première détection la plus tardive :   128 m   (2.6 s de calcul)
+  L2                première détection la plus tardive :   128 m   (4.4 s de calcul)
+  L3                première détection la plus tardive :   128 m   (2.8 s de calcul)
+  L4                première détection la plus tardive :   128 m   (3.1 s de calcul)
+
+===== Banc LiDAR : distance de la première détection de la menace vue le plus tard [m] =====
+    <strong>capteur</strong>                                <strong>reference</strong>                                <strong>prix_eur</strong>    <strong>masse_kg</strong>    <strong>puissance_W</strong>    <strong>rate_Hz</strong>    <strong>dmin_S2_pylone</strong>    <strong>preavis_S2_pylone</strong>    <strong>dmin_S3_intrus</strong>    <strong>preavis_S3_intrus</strong>    <strong>dmin_S3b_oiseaux</strong>    <strong>preavis_S3b_oiseaux</strong>    <strong>menaces_vues</strong>    <strong>preavis_min_s</strong>    <strong>ok_preavis_2s2</strong>
+    <strong>_______</strong>    <strong>_________________________________________________________________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>___________</strong>    <strong>_______</strong>    <strong>______________</strong>    <strong>_________________</strong>    <strong>______________</strong>    <strong>_________________</strong>    <strong>________________</strong>    <strong>___________________</strong>    <strong>____________</strong>    <strong>_____________</strong>    <strong>______________</strong>
+
+     "C"       "C - Radar : radar 77 GHz + caméra télé + thermique"                  6949.1       1.13         43.5          30           100.39             5.9794              152.51             7.8962               69.134               2.8962             "12/12"          2.8962            true      
+     "B"       "B - LiDAR : LiDAR avant + stéréo + radar 60 GHz"                     3338.4       1.08           36          30           76.849             4.2462              59.213             2.4449               60.137                    0             "11/12"               0            false     
+     "L1"      "L1 - LiDAR empilés : 2 x M1 Plus (+8,5° / -8,5°)"                    5526.3       1.63           50          10           180.27             11.692              199.69             10.653                127.7               6.4424             "12/12"          6.4424            true      
+     "L2"      "L2 - Tout temps : radar 77 GHz + 2 x EMX empilés (+6° / -6°)"        8391.8       2.15           70          20           200.14             13.123              282.35             15.483               127.69               9.0415             "12/12"          9.0415            true      
+     "L3"      "L3 - Haute résolution + flancs : EM4 frontal + 2 x E1R latéraux"     8767.7       2.24           80          10           295.88             20.042               288.5             15.842                127.7               9.0424             "12/12"          9.0424            true      
+     "L4"      "L4 - Frontal + 360° : M2 frontal + Fairy 96 sous le plateau"         5683.3       1.29           45          10           199.71             13.092              249.14             13.542                127.7               8.9924             "12/12"          8.9924            true      
+
+Résultats : C:\Users\LENOVO\Downloads\Simulateur\Simulateur\evaluation\lidar_benchmark
+
+
+===== S2 fumée 0,7 =====
+
+[S2_pylone_fumee07] 3 menaces : conducteur_1_1, conducteur_1_2, conducteur_1_3
+  C                 première détection la plus tardive :    96 m   (11.9 s de calcul)
+  B                 première détection la plus tardive :    32 m   (6.7 s de calcul)
+  L1                première détection la plus tardive :    91 m   (6.2 s de calcul)
+  L2                première détection la plus tardive :   102 m   (21.0 s de calcul)
+  L3                première détection la plus tardive :   152 m   (25.3 s de calcul)
+  L4                première détection la plus tardive :   101 m   (7.3 s de calcul)
+
+===== Banc LiDAR : distance de la première détection de la menace vue le plus tard [m] =====
+    <strong>capteur</strong>                                <strong>reference</strong>                                <strong>prix_eur</strong>    <strong>masse_kg</strong>    <strong>puissance_W</strong>    <strong>rate_Hz</strong>    <strong>dmin_S2_pylone_fumee07</strong>    <strong>preavis_S2_pylone_fumee07</strong>    <strong>menaces_vues</strong>    <strong>preavis_min_s</strong>    <strong>ok_preavis_2s2</strong>
+    <strong>_______</strong>    <strong>_________________________________________________________________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>___________</strong>    <strong>_______</strong>    <strong>______________________</strong>    <strong>_________________________</strong>    <strong>____________</strong>    <strong>_____________</strong>    <strong>______________</strong>
+
+     "C"       "C - Radar : radar 77 GHz + caméra télé + thermique"                  6949.1       1.13         43.5          30               96.293                     5.6462                 "3/3"           5.6462            true      
+     "B"       "B - LiDAR : LiDAR avant + stéréo + radar 60 GHz"                     3338.4       1.08           36          30               31.877                     1.0462                 "3/3"           1.0462            false     
+     "L1"      "L1 - LiDAR empilés : 2 x M1 Plus (+8,5° / -8,5°)"                    5526.3       1.63           50          10               91.483                     5.2998                 "3/3"           5.2998            true      
+     "L2"      "L2 - Tout temps : radar 77 GHz + 2 x EMX empilés (+6° / -6°)"        8391.8       2.15           70          20               101.83                     6.0708                 "3/3"           6.0708            true      
+     "L3"      "L3 - Haute résolution + flancs : EM4 frontal + 2 x E1R latéraux"     8767.7       2.24           80          10               152.49                     9.6924                 "3/3"           9.6924            true      
+     "L4"      "L4 - Frontal + 360° : M2 frontal + Fairy 96 sous le plateau"         5683.3       1.29           45          10               101.27                     6.0424                 "3/3"           6.0424            true      
+
+Résultats : C:\Users\LENOVO\Downloads\Simulateur\Simulateur\evaluation\lidar_benchmark
+
+
+===== S2 faisceau 1 mrad =====
+
+[S2_pylone] 3 menaces : conducteur_1_1, conducteur_1_2, conducteur_1_3
+  C                 première détection la plus tardive :   100 m   (16.3 s de calcul)
+  B                 première détection la plus tardive :    77 m   (15.1 s de calcul)
+  L1                première détection la plus tardive :    99 m   (18.6 s de calcul)
+  L2                première détection la plus tardive :   106 m   (48.5 s de calcul)
+  L3                première détection la plus tardive :   139 m   (58.9 s de calcul)
+  L4                première détection la plus tardive :   106 m   (27.7 s de calcul)
+
+===== Banc LiDAR : distance de la première détection de la menace vue le plus tard [m] =====
+    <strong>capteur</strong>                                <strong>reference</strong>                                <strong>prix_eur</strong>    <strong>masse_kg</strong>    <strong>puissance_W</strong>    <strong>rate_Hz</strong>    <strong>dmin_S2_pylone</strong>    <strong>preavis_S2_pylone</strong>    <strong>menaces_vues</strong>    <strong>preavis_min_s</strong>    <strong>ok_preavis_2s2</strong>
+    <strong>_______</strong>    <strong>_________________________________________________________________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>___________</strong>    <strong>_______</strong>    <strong>______________</strong>    <strong>_________________</strong>    <strong>____________</strong>    <strong>_____________</strong>    <strong>______________</strong>
+
+     "C"       "C - Radar : radar 77 GHz + caméra télé + thermique"                  6949.1       1.13         43.5          30           100.39             5.9794             "3/3"           5.9794            true      
+     "B"       "B - LiDAR : LiDAR avant + stéréo + radar 60 GHz"                     3338.4       1.08           36          30           76.849             4.2462             "3/3"           4.2462            true      
+     "L1"      "L1 - LiDAR empilés : 2 x M1 Plus (+8,5° / -8,5°)"                    5526.3       1.63           50          10           98.657             5.8424             "3/3"           5.8424            true      
+     "L2"      "L2 - Tout temps : radar 77 GHz + 2 x EMX empilés (+6° / -6°)"        8391.8       2.15           70          20           106.38             6.3724             "3/3"           6.3724            true      
+     "L3"      "L3 - Haute résolution + flancs : EM4 frontal + 2 x E1R latéraux"     8767.7       2.24           80          10            138.6             8.6924             "3/3"           8.6924            true      
+     "L4"      "L4 - Frontal + 360° : M2 frontal + Fairy 96 sous le plateau"         5683.3       1.29           45          10            105.6             6.3424             "3/3"           6.3424            true      
+
+Résultats : C:\Users\LENOVO\Downloads\Simulateur\Simulateur\evaluation\lidar_benchmark

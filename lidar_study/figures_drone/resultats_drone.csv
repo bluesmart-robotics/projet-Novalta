@@ -1,0 +1,35 @@
+Modele;Montage;Scene;Points;Points_cables;Distance_cable_max_m;Points_obstacles_critiques;Points_hauteur_vol;Portee_obstacle_max_m
+M1;frontal, incliné 10° vers le bas;Forêt;60695;7;75.8817210876845;2264;20806;132.911246621495
+M1;frontal, incliné 10° vers le bas;Chantier BTP;33853;447;61.4002342609795;5290;783;133.865592294046
+M1 Plus;frontal, incliné 10° vers le bas;Forêt;60914;8;77.3995694294876;2187;20728;137.434975620329
+M1 Plus;frontal, incliné 10° vers le bas;Chantier BTP;37258;447;61.4086315460383;5284;778;133.931799775846
+M2;frontal, incliné 10° vers le bas;Forêt;121756;16;101.472031567491;4505;41442;137.713178974564
+M2;frontal, incliné 10° vers le bas;Chantier BTP;78015;891;62.1898296087912;10538;1572;134.034163702535
+MX;frontal, incliné 10° vers le bas;Forêt;60755;6;75.0095706742333;2212;20678;137.086704283558
+MX;frontal, incliné 10° vers le bas;Chantier BTP;39027;447;61.4107815557369;5288;793;133.816968515792
+EM4;frontal, incliné 10° vers le bas;Forêt;2056580;221;103.295752772755;77050;691679;140.783070212604
+EM4;frontal, incliné 10° vers le bas;Chantier BTP;1517961;13221;62.2848147113204;174860;23954;134.055829123678
+EMX;frontal, incliné 10° vers le bas;Forêt;246264;22;84.8836233598905;8712;84746;138.551171548581
+EMX;frontal, incliné 10° vers le bas;Chantier BTP;149492;1910;61.896145997157;21859;3266;134.040513882276
+Ruby Plus (RP128);à plat (360°);Forêt;124355;5;77.2544537571541;4083;22764;135.217649339649
+Ruby Plus (RP128);à plat (360°);Chantier BTP;99709;260;61.9709431214028;4484;549;133.887704883147
+Bpearl;dôme vers l'avant, incliné 30° vers le bas;Forêt;38584;0;NaN;1817;3428;51.8564222767672
+Bpearl;dôme vers l'avant, incliné 30° vers le bas;Chantier BTP;19935;0;NaN;820;15;63.5855405714732
+Helios 16 (H16);à plat (360°);Forêt;10192;0;NaN;317;2960;110.860926798141
+Helios 16 (H16);à plat (360°);Chantier BTP;2375;37;46.132210622934;495;109;133.67943835012
+Helios 32 (H32F70);à plat (360°);Forêt;41159;0;NaN;1781;3350;117.856111221348
+Helios 32 (H32F70);à plat (360°);Chantier BTP;34734;38;47.5126152393255;1435;72;133.860867803135
+Helios 32 (H32F26);à plat (360°);Forêt;25345;5;73.6903356926824;796;7015;132.78288975051
+Helios 32 (H32F26);à plat (360°);Chantier BTP;6708;99;60.3641229756833;1108;198;133.849955261459
+Fairy (96 lignes);à plat (360°);Forêt;48986;3;74.3293495210775;1576;14064;133.947234532624
+Fairy (96 lignes);à plat (360°);Chantier BTP;2729;200;61.9926978337263;2277;360;133.881348693313
+Fairy (48 lignes);à plat (360°);Forêt;24552;1;71.6569697209227;780;6858;136.53338071203
+Fairy (48 lignes);à plat (360°);Chantier BTP;1388;78;60.2770857475614;1123;185;133.753540474683
+Airy;dôme vers l'avant, incliné 30° vers le bas;Forêt;57661;0;NaN;2801;5244;51.810272877486
+Airy;dôme vers l'avant, incliné 30° vers le bas;Chantier BTP;30113;5;29.9825237488596;1087;5;59.5116211727369
+E1;frontal, incliné 10° vers le bas;Forêt;14472;0;NaN;761;2607;51.8769581553065
+E1;frontal, incliné 10° vers le bas;Chantier BTP;6451;0;NaN;629;14;63.6139029706598
+E1R;frontal, incliné 10° vers le bas;Forêt;14580;0;NaN;729;2702;51.683594372036
+E1R;frontal, incliné 10° vers le bas;Chantier BTP;6451;0;NaN;629;14;63.5889728309649
+E2;frontal, incliné 10° vers le bas;Forêt;34770;0;NaN;1268;4121;34.9942096928341
+E2;frontal, incliné 10° vers le bas;Chantier BTP;24284;21;33.9049514833268;527;21;34.343719510338

@@ -1,0 +1,26 @@
+nom;masse;puissance;prix;vmax;limite;ligne;pylone;calculateur
+Airy seul;0.492;24;1226;16.8647703783354;ligne;30;51.9615242270663;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + caméra télé;0.612;27;1357.57894736842;43.9935218424441;ligne;80;200;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + caméra stéréo;0.732;28.8;1707.57894736842;16.8647703783354;ligne;30;60;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + E2 frontal;0.816;39.6;NaN;20.8701351347876;ligne;35;51.9615242270663;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+Airy + Fairy 96;0.996;45.6;3664.31578947368;43.9935218424441;ligne;80;138.56406460551;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+Airy + MX frontal;1.176;45.6;5261.31578947368;78.8930602125703;terrain_arbre;200;200;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+Mid-360 seul;0.576;22.2;1208.77192982456;0;ligne;15;40;NVIDIA Jetson Orin Nano 8 Go + carte
+Mid-360 + caméra télé;0.696;25.2;1340.35087719298;43.9935218424441;ligne;80;200;NVIDIA Jetson Orin Nano 8 Go + carte
+Fairy 96 seul;0.636;26.4;2262;43.9935218424441;ligne;80;138.56406460551;NVIDIA Jetson Orin Nano 8 Go + carte
+MX frontal seul;0.816;26.4;3859;78.8930602125703;terrain_arbre;200;200;NVIDIA Jetson Orin Nano 8 Go + carte
+R3 : ARS 548 + 2 EMX;2.376;81.6;8391.82578947369;78.8930602125703;ligne;200;300;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+V1 : Airy + RPi GS 16 mm;0.702;25.2;1313.72;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin Nano 8 Go + carte
+V2 : Airy + Blackfly 25 mm;0.6192;27.6;2595;59.6246107254784;ligne;126;313;NVIDIA Jetson Orin Nano 8 Go + carte
+V3 : Airy + stéréo b 50 cm;0.792;26.4;1454.07;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin Nano 8 Go + carte
+V4 : V1 + télémètre TF03;0.7944;26.28;1514.6;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin Nano 8 Go + carte
+V5 : Airy + Hadron 640R;0.5592;26.16;4727.75;21.6;ligne;36;90;NVIDIA Jetson Orin Nano 8 Go + carte
+V6 : V1 + GenX320;0.798;35.16;2103.19578947368;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+V7 : V1 + ZED X 4 mm;1.074;36.576;2439.03578947368;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+Airy + RPi HQ 16 mm;0.7032;25.44;1313.72;54.3263760829334;ligne;109;270;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + 2 RPi GS 16 (±8°);0.996;36;1927.75578947368;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin NX 16 Go + carte porteuse
+Airy + Boson 640 18°;0.5544;25.2;6050.56;38.5804502023342;ligne;67;167;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + ZED X 4 mm;0.78;25.776;1825;16.8647703783354;ligne;30;75;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + SIYI A8 mini;0.606;30;1475.91;16.8647703783354;ligne;30;74;NVIDIA Jetson Orin Nano 8 Go + carte
+RPi GS 16 mm seule;0.426;15.6;437.72;52.3404537564436;ligne;103;256;NVIDIA Jetson Orin Nano 8 Go + carte
+Airy + TF03 seul;0.5844;25.08;1426.88;16.8647703783354;ligne;30;51.9615242270663;NVIDIA Jetson Orin Nano 8 Go + carte

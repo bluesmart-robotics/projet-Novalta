@@ -1,0 +1,8 @@
+# Caches MATLAB / Simulink
+slprj/
+*.asv
+*.slxc
+*.autosave
+*.mexw64
+*~
+*.bak

@@ -1,0 +1,149 @@
+function TR = run_tracker(D, opt)
+%RUN_TRACKER  Fusion des détections des capteurs du plateau et suivi multi-cibles (variantes comparables).
+%
+%   TR = run_tracker(D, opt)
+%   D   : détections (platform_sensor_detections ; D.src = capteur source)
+%   opt : dt (pas de mise à jour, 0,05 s = 20 Hz), t0, t1,
+%         filter ('cv' : initcvekf | 'imm' : initekfimm, modèles CV / CA / virage),
+%         assoc  ('gnn' : trackerGNN | 'jpda' : trackerJPDA),
+%         mode   ('central' : toutes les détections du plateau -> 1 pisteur |
+%                 'decentral' : 1 pisteur par capteur (ses propres détections) + fusion de pistes
+%                 trackFuser par intersection de covariances, à la cadence fuse_dt = 0,2 s),
+%         eps (rayon de regroupement, 2,5 m), gate, coarse, confirm ([M N]), delete ([P Q]),
+%         z_min : groupes plus bas écartés (sol / canopée sous la tranche de vol),
+%         center (fonction t -> centre 3x1) et r_max : groupes au-delà de r_max écartés.
+%   Chaîne à chaque pas : détections de la fenêtre ]t-dt, t] -> regroupement (cluster_detections)
+%   -> pisteur(s) -> (fusion de pistes) -> journal des pistes confirmées.
+%   TR.t (K x 1) ; TR.tracks{k} : struct array (id, pos 1x3, vel 1x3, P 6x6, truth, age) ;
+%   TR.n_clusters, TR.cl_truth{k} (vérité majoritaire de chaque groupe, pour l'évaluation) ;
+%   TR.cpu_step : temps de calcul moyen du suivi par pas [s] (regroupement + pisteurs + fusion).
+if nargin < 2, opt = struct(); end
+def = struct('dt', 0.05, 't0', 0, 't1', max(D.t), 'filter', 'cv', 'assoc', 'gnn', 'mode', 'central', ...
+    'eps', 2.5, 'gate', 50, 'coarse', 300, 'confirm', [3 5], 'delete', [20 25], 'z_min', -Inf, ...
+    'center', [], 'r_max', Inf, 'fusion', 'Intersection', 'fgate', [50 Inf], 'ldelete', [], 'fuse_dt', 0.2);
+fn = fieldnames(def); for k = 1:numel(fn), if ~isfield(opt, fn{k}), opt.(fn{k}) = def.(fn{k}); end, end
+switch opt.mode
+    case 'central',   groupes = {1:max(D.src)}; nT = 1;
+    case 'decentral', nT = max(D.src); groupes = num2cell(1:nT);
+    otherwise, error('run_tracker:mode', 'Mode inconnu : %s', opt.mode);
+end
+trackers = cell(1, nT);
+ol = opt; if strcmp(opt.mode, 'decentral') && ~isempty(opt.ldelete), ol.delete = opt.ldelete; end
+for i = 1:nT, trackers{i} = creer_pisteur(ol, i); end
+if strcmp(opt.mode, 'decentral')
+    cfgs = cell(1, nT);
+    for i = 1:nT
+        cfgs{i} = fuserSourceConfiguration(i, 'IsInitializingCentralTracks', true);
+    end
+    fuser = trackFuser('FuserIndex', nT + 1, 'MaxNumSources', nT, 'SourceConfigurations', cfgs, ...
+        'StateFusion', opt.fusion, 'AssignmentThreshold', opt.fgate, ...
+        'ConfirmationThreshold', [2 3], 'DeletionThreshold', opt.delete);
+end
+tk = (opt.t0 + opt.dt):opt.dt:opt.t1;
+K = numel(tk);
+TR.t = tk(:); TR.tracks = cell(K, 1); TR.n_clusters = zeros(K, 1); TR.cl_truth = cell(K, 1);
+TR.n_clusters_all = zeros(K, 1);
+TR.opt = opt;
+vide = struct('id', {}, 'pos', {}, 'vel', {}, 'P', {}, 'truth', {}, 'age', {});
+j0 = find(D.t > opt.t0, 1); if isempty(j0), j0 = numel(D.t) + 1; end
+cpu = 0;
+fus = []; t_fus = 0; cpu_f = 0; n_fus = max(1, round(opt.fuse_dt/opt.dt));
+for k = 1:K
+    j1 = j0;
+    while j1 <= numel(D.t) && D.t(j1) <= tk(k) + 1e-9, j1 = j1 + 1; end
+    fen = j0:j1 - 1; j0 = j1;
+    t_cpu = tic;
+    tru_all = []; trk_all = [];
+    for g = 1:nT
+        sel = fen(ismember(D.src(fen), groupes{g}));
+        dets = {};
+        if ~isempty(sel)
+            Cl = cluster_detections(D.pos(sel, :), D.cov(sel, :), opt.eps);
+            garde = Cl.pos(:, 3) >= opt.z_min;
+            if ~isempty(opt.center)
+                c0 = opt.center(tk(k));
+                garde = garde & sqrt(sum((Cl.pos(:, 1:2) - c0(1:2).').^2, 2)) <= opt.r_max;
+            end
+            TR.n_clusters_all(k) = TR.n_clusters_all(k) + numel(Cl.n);
+            tru = zeros(numel(Cl.n), 1);
+            for c = find(garde).'
+                tru(c) = mode(D.truth(sel(Cl.label == c)));
+                dets{end+1} = objectDetection(tk(k), Cl.pos(c, :).', ...
+                    'MeasurementNoise', reshape(Cl.cov(c, :), 3, 3), 'SensorIndex', g, ...
+                    'ObjectAttributes', struct('truth', tru(c))); %#ok<AGROW>
+            end
+            TR.n_clusters(k) = TR.n_clusters(k) + nnz(garde);
+            tru_all = [tru_all; tru(garde)]; %#ok<AGROW>
+        end
+        if isempty(dets) && ~isLocked(trackers{g}), continue, end   % 1er appel : au moins 1 détection
+        trk = trackers{g}(dets, tk(k));
+        if strcmp(opt.mode, 'decentral')
+            trk = trk([trk.IsConfirmed]);
+        end
+        trk_all = [trk_all; trk(:)]; %#ok<AGROW>
+    end
+    if strcmp(opt.mode, 'decentral')       % fusion de pistes à la cadence de la liaison radio
+        if mod(k, n_fus) == 0 && ~(isempty(trk_all) && ~isLocked(fuser))
+            t_f = tic; fus = fuser(trk_all, tk(k)); t_fus = tk(k); cpu_f = cpu_f + toc(t_f);
+        end
+        trk_all = fus;
+        for q = 1:numel(trk_all)                 % entre deux fusions : extrapolation à vitesse constante
+            [ip, iv] = indices_etat(numel(trk_all(q).State));
+            trk_all(q).State(ip) = trk_all(q).State(ip) + (tk(k) - t_fus)*trk_all(q).State(iv);
+        end
+    end
+    cpu = cpu + toc(t_cpu);
+    TR.cl_truth{k} = tru_all;
+    s = vide;
+    if ~isempty(trk_all)
+        trk_all = trk_all([trk_all.IsConfirmed]);
+        for q = 1:numel(trk_all)
+            [ip, iv] = indices_etat(numel(trk_all(q).State));
+            X = trk_all(q).State;
+            a = trk_all(q).ObjectAttributes;
+            tr = 0;
+            if isstruct(a) && isfield(a, 'truth'), tr = a(1).truth; end
+            if iscell(a) && ~isempty(a) && isstruct(a{1}) && isfield(a{1}, 'truth'), tr = a{1}.truth; end
+            s(end+1) = struct('id', double(trk_all(q).TrackID), 'pos', X(ip).', 'vel', X(iv).', ...
+                'P', trk_all(q).StateCovariance([ip iv], [ip iv]), 'truth', tr, 'age', trk_all(q).Age); %#ok<AGROW>
+        end
+    end
+    TR.tracks{k} = s;
+end
+TR.cpu_step = cpu/K; TR.cpu_fuser = cpu_f/K;
+end
+
+% -----------------------------------------------------------------------------------
+function trk = creer_pisteur(opt, i)
+switch opt.filter
+    case 'cv',  init = @init_cv;
+    case 'imm', init = @init_imm;
+    otherwise, error('run_tracker:filtre', 'Filtre inconnu : %s', opt.filter);
+end
+switch opt.assoc
+    case 'gnn'
+        trk = trackerGNN('TrackerIndex', i, 'FilterInitializationFcn', init, ...
+            'AssignmentThreshold', [opt.gate, opt.coarse], 'ConfirmationThreshold', opt.confirm, ...
+            'DeletionThreshold', opt.delete, 'MaxNumTracks', 1000);
+    case 'jpda'
+        trk = trackerJPDA('TrackerIndex', i, 'FilterInitializationFcn', init, ...
+            'AssignmentThreshold', [opt.gate, opt.coarse], 'ConfirmationThreshold', opt.confirm, ...
+            'DeletionThreshold', opt.delete, 'MaxNumTracks', 1000, 'TrackLogic', 'History');
+    otherwise
+        error('run_tracker:assoc', 'Association inconnue : %s', opt.assoc);
+end
+end
+
+function [ip, iv] = indices_etat(n)
+if n == 6, ip = [1 3 5]; iv = [2 4 6];          % vitesse constante
+else,      ip = [1 4 7]; iv = [2 5 8]; end      % accélération constante (9 états)
+end
+
+function f = init_cv(det)
+f = initcvekf(det);
+f.ProcessNoise = 0.5*eye(3);                   % accélérations non modélisées ~0,7 m/s^2
+end
+
+function f = init_imm(det)
+f = initekfimm(det);
+end
