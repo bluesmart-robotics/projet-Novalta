@@ -15,6 +15,8 @@ La chaîne simulée :
 
 Configuration requise : MATLAB R2026b et Sensor Fusion and Tracking Toolbox.
 
+**Travail à deux** : lire `CLAUDE.md` (règles de travail, branches + PR) et le suivi `suivi/` (01 contexte figé, 02 état actuel, 03 questions client) avant toute modification.
+
 > **Avant-projet.** Toutes les valeurs physiques et capteurs sont des **hypothèses plausibles**. Elles sont regroupées dans `init\` et marquées « hyp. », en attendant les valeurs Safran.
 
 ## Démarrage rapide
@@ -38,7 +40,7 @@ run_all_tests               % tests unitaires et de bout en bout
 En PowerShell, les guillemets sont nécessaires à cause des espaces dans le chemin :
 
 ```powershell
-cd "C:\Users\Maxime\OneDrive - ESTACA\Jordan FRESY's files - Projet_essaim_drone_Novalta\Maxime\Simulateur"
+cd "<dossier du clone projet-novalta>"
 matlab -batch "startup_sim; run_S2_pylone"
 ```
 
