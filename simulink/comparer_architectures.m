@@ -4,7 +4,8 @@
 % ouvrir un modèle exemple_*.slx (ou en composer un avec perception_charge_lib) et lancer Run.
 %
 % Chaque architecture est une liste de capteurs : clé du catalogue (montage par défaut, voir
-% sl_montage_defaut) ou {clé, [x y z], lacet, site} (convention des blocs, voir sl_capteur_bloc).
+% sl_montage_defaut) ou {clé, [x y z], lacet, site, roulis} (convention des blocs, voir
+% sl_capteur_bloc ; roulis facultatif).
 % Produit : tableau dans la fenêtre de commande, figures\comparaison_architectures.png et .csv
 
 archs = {
@@ -43,15 +44,17 @@ R = struct('nom', archs(:, 1), 'masse', 0, 'puissance', 0, 'prix', 0, 'vmax', 0,
     'ligne', 0, 'pylone', 0, 'calculateur', '');
 for a = 1:na
     liste = archs{a, 2};
-    D = zeros(numel(liste), 6);
+    D = zeros(numel(liste), 7);
     for k = 1:numel(liste)
         c = liste{k};
         if ~iscell(c), c = {c}; end
         [pos, lacet, site] = sl_montage_defaut(c{1});
+        roulis = 0;
         if numel(c) >= 2, pos = c{2}; end
         if numel(c) >= 3, lacet = c{3}; end
         if numel(c) >= 4, site = c{4}; end
-        D(k, :) = sl_capteur_bloc(c{1}, pos, lacet, site);
+        if numel(c) >= 5, roulis = c{5}; end
+        D(k, :) = sl_capteur_bloc(c{1}, pos, lacet, site, false, roulis);
     end
     B = sl_bilan(sl_architecture(D), opt);
     R(a).masse = B.masse; R(a).puissance = B.puissance; R(a).prix = B.prix;
