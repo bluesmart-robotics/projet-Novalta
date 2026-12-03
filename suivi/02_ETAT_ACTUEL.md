@@ -20,6 +20,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 03/12 : bibliothèque Simulink (`simulink/`) : 56 capteurs en blocs, banc 10 emplacements, vue 3D, bilan kg/W/€, calculateur auto (Orin Nano / NX / AGX, règle hyp.), vitesse max sûre (P6 partiel) ; `comparer_architectures`.
 - 03/12 : P1 tableau des hypothèses `docs/hypotheses.md` (86 hyp. ; plus sensibles : pixels sur cible fil, SER lignes, fumée caméras/LiDAR, décélération essaim, réflectivité LiDAR) [ML].
 - 03/12 : import du simulateur dans le repo GitHub (1 commit, [RK]) ; dossier `suivi/` + `CLAUDE.md` [ML].
+- 03/12 : P5 note algos `docs/algorithmes.md` (lecture seule, fichier:ligne) : toolbox = IMU/GNSS, EKF `insfilterMARG`, `trackerGNN`/`trackerJPDA`, `initcvekf`/`initekfimm`, `trackFuser` ; maison = modèles capteurs, regroupement χ², CPA/TTC, GOSPA, MC, vitesse max ; 12 questions Safran probables + réponses [ML].
 
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7).
@@ -30,7 +31,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3).
 - P3 : scénario incendie dédié (aujourd'hui : panache dans S2 forêt) ; comparer V1 / C_ARS548 / R3 dessus.
 - P4 : charge de calcul de la chaîne ramenée à la carte (Orin Nano, Qualcomm) ; remplacer la règle hyp. de choix du calculateur.
-- P5 : note algos/toolboxes MATLAB (principe, hypothèses, limites).
+- P5 suite (option) : Doppler radar dans le pisteur ; régler P_D / fouillis JPDA et transitions IMM ; comparer `gospa_metric` à `trackGOSPAMetric` (`docs/algorithmes.md` § 8).
 - P6 : vitesse max sûre en simulation temporelle (Simulink = 1 trame, plateau immobile).
 - P7 : AirSim caméra de profondeur + limite flux caméra.
 - Scénario menace latérale (pour juger R1, V7, couverture côtés).

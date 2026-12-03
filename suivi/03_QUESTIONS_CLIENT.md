@@ -52,3 +52,12 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 20. Le calculateur le plus puissant (AGX Orin) est-il aussi écarté ?
    Constat 03/12 : l'Orin NX est écarté ; certaines architectures demandent plus de calcul qu'un Orin Nano.
    A : oui, tout doit tenir sur une carte de type Orin Nano ou Qualcomm. B : non, si le budget le permet.
+21. Les modèles de capteurs doivent-ils venir de la toolbox MathWorks ?
+   Constat 03/12 : nos modèles de radar, caméra et LiDAR sont écrits par nous à partir des fiches (rapides, hypothèses visibles) ; la toolbox n'est utilisée que pour le suivi, les filtres et la localisation.
+   A : garder nos modèles (comparaison rapide de dizaines de capteurs). B : refaire au moins un cas avec les modèles MathWorks pour les valider (plus long).
+22. Combien de fausses alertes par heure de vol sont acceptables ?
+   Constat 03/12 : ce chiffre fixe les seuils de confirmation des pistes ; aujourd'hui réglés à la main (en forêt, jusqu'à 6 fausses pistes par passage).
+   A : Safran donne un plafond. B : nous proposons plusieurs réglages avec leur compromis alertes manquées / fausses alertes.
+23. Quel niveau de certification vise la perception ?
+   Constat 03/12 : notre choix d'algorithme de suivi (simple et à temps de calcul garanti) est guidé par la certifiabilité ; un algorithme plus performant mais plus coûteux est gardé en option.
+   A : niveau élevé → algorithmes simples dans la boucle de sécurité. B : démonstrateur sans certification → algorithme le plus performant.
