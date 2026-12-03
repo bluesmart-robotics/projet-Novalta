@@ -50,4 +50,4 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - Recommandation actuelle (à valider, voir Q17) : base radar = C_ARS548 ; base légère = V1 ; R3 si masse et filtrage végétation acceptables. Remplace « config C ».
 - Intrus plus rapides que l'essaim exclus.
 - 02/12 (Safran) : cas de référence = incendie ; 30 m = bon ordre de grandeur courte portée ; archi cible = radar ~100 m + capteurs ~30 m ; démarrer bas coût ; coût, masse, conso = critères explicites ; caméra événementielle écartée (gardée en option dans le catalogue) ; fonction de levage → budget perception réduit ; calculateur embarquable, Orin NX écarté, pistes Orin Nano, Qualcomm ; pistes capteurs RoboSense Airy, YellowScan.
-- 03/12 : référence simulateur = repo GitHub ; branches + PR ; suivi dans `suivi/` du repo.
+- 03/12 : référence simulateur = repo GitHub ; suivi dans `suivi/` du repo ; publication mixte : push direct sur main pour suivi/doc, branche + PR relue pour code, Simulink, classeur, résultats.

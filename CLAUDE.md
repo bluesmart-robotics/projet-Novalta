@@ -4,7 +4,7 @@ Projet ESTACA × Safran (Novalta) : simulateur MATLAB/Simulink de perception pou
 
 ## 1. Avant toute tâche
 1. Lire `suivi/01_CONTEXTE_FIGE.md`, `suivi/02_ETAT_ACTUEL.md`, `suivi/03_QUESTIONS_CLIENT.md`. Ce sont les sources prioritaires ; ne pas relire tout l'historique.
-2. Récupérer le travail des autres : `git pull` sur `main`. Puis créer une branche : `<initiales>/<sujet-court>` (ex. `ml/scenario-incendie`). *Mode de publication à trancher en équipe, voir §5.*
+2. Récupérer le travail des autres : `git pull` sur `main`. Puis, selon le type de changement (voir §5) : push direct sur `main`, ou branche `<initiales>/<sujet-court>` (ex. `ml/scenario-incendie`) + PR.
 3. Respecter `01` (périmètre, exclusions) et les « DÉCISIONS PRISES » de `02`.
 
 ## 2. Pendant
@@ -17,9 +17,9 @@ Projet ESTACA × Safran (Novalta) : simulateur MATLAB/Simulink de perception pou
 - Jamais AirSim (ni binaires, ni maps) dans le repo.
 - MATLAB R2026b, pas de compilateur C.
 
-## 3. Avant la pull request
+## 3. Avant de pousser (ou d'ouvrir la PR)
 1. Lancer les tests de la partie touchée, ex. `runtests('tests/test_cameras.m')` (`run_all_tests` si plusieurs parties ; `tester_blocs(false)` si `simulink/` a changé). Dire dans la PR si ça n'a pas pu être lancé.
-2. Mettre à jour `suivi/02_ETAT_ACTUEL.md` dans la même PR : format strict FAIT / EN COURS / À FAIRE / DÉCISIONS PRISES, télégraphique, date + initiales ([ML] Maxime, [RK] Ro-Khepri).
+2. Mettre à jour `suivi/02_ETAT_ACTUEL.md` dans le même commit ou la même PR : format strict FAIT / EN COURS / À FAIRE / DÉCISIONS PRISES, télégraphique, date + initiales ([ML] Maxime, [RK] Ro-Khepri).
 3. Mettre à jour la doc concernée (`docs/*.md`, `simulink/README.md`) et le README si une commande change.
 4. PR vers `main`, relue par l'autre membre avant fusion. Une PR = un sujet.
 
@@ -31,7 +31,10 @@ Projet ESTACA × Safran (Novalta) : simulateur MATLAB/Simulink de perception pou
 ## 5. Publication et conflits
 - **Jamais de `git push --force`.** En cas de conflit ou de message bizarre : ne rien forcer, demander.
 - **Pas de mot de passe, de clé ni de document confidentiel dans le dépôt : il est public.**
-- **Écart à trancher** : les règles d'équipe prévoient `git add -A` / `commit` / `pull` / `push` directement sur `main` ; ce fichier prévoit branche + PR relue. Tant que l'équipe n'a pas tranché, un Claude travaille sur branche + PR et ne pousse jamais directement sur `main`.
+- **Mode de publication (décidé le 03/12, mixte)** :
+  - **Push direct sur `main`** (`git pull` → `add` → `commit` → `pull` → `push`) : suivi (`suivi/`), documentation `.md`, petites corrections sans effet sur les résultats.
+  - **Branche + PR relue par l'autre** : tout code MATLAB (`.m`), Simulink (`.slx`), classeur (`.xlsx`) et catalogues générés, résultats (`.mat`, `evaluation/`).
+  - En cas de doute : branche + PR.
 
 ### Suivi
 - `main` fait foi. En cas de conflit sur `02` ou `03`, garder les deux contenus et fusionner à la main ; ne jamais écraser une ligne de l'autre sans le dire dans la PR.

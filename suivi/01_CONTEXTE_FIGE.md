@@ -28,6 +28,6 @@ Fabrication, assemblage matériel, essais réels, planification poussée, contr�
 ## Outils et organisation
 - MATLAB R2026b : Simulink, Control System, Sensor Fusion and Tracking. Pas de compilateur C.
 - AirSim 1.8.1 (map LandscapeMountains) = complément visuel. Jamais dans le repo ni dans OneDrive.
-- **Référence du simulateur = repo GitHub `bluesmart-robotics/projet-novalta`, branche `main`.** Toujours partir de la dernière version ; travail par branches + pull requests. L'ancien dossier OneDrive n'est plus la référence.
+- **Référence du simulateur = repo GitHub `bluesmart-robotics/projet-novalta`, branche `main`.** Toujours partir de la dernière version (`git pull`) ; publication mixte (voir `CLAUDE.md`). L'ancien dossier OneDrive n'est plus la référence.
 - **Suivi = ce dossier `suivi/` du repo** (01, 02, 03), mis à jour dans les PR. Voir `CLAUDE.md` à la racine.
 - Fichiers hors repo (installations, essais) : chacun en local (Maxime : `B:\Vibe coding\drone novalta`).
