@@ -18,6 +18,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
   - V2 voit le plus loin (126 m) ; thermique chère pour peu de portée de jour.
 - Coût (`price_eur`) dans catalogue + budget plateau (P1 partiel). Fiches capteurs dans le classeur (P2 partiel).
 - 03/12 : bibliothèque Simulink (`simulink/`) : 56 capteurs en blocs, banc 10 emplacements, vue 3D, bilan kg/W/€, calculateur auto (Orin Nano / NX / AGX, règle hyp.), vitesse max sûre (P6 partiel) ; `comparer_architectures`.
+- 03/12 : P1 tableau des hypothèses `docs/hypotheses.md` (86 hyp. ; plus sensibles : pixels sur cible fil, SER lignes, fumée caméras/LiDAR, décélération essaim, réflectivité LiDAR) [ML].
 - 03/12 : import du simulateur dans le repo GitHub (1 commit, [RK]) ; dossier `suivi/` + `CLAUDE.md` [ML].
 
 ## EN COURS
@@ -26,7 +27,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 
 ## À FAIRE
 - Interne : répartir les sujets entre Maxime et binôme ; noter le responsable en face de chaque ligne.
-- P1 : tableau hypothèses `init/` (actuel → nouveau / source).
+- P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3).
 - P3 : scénario incendie dédié (aujourd'hui : panache dans S2 forêt) ; comparer V1 / C_ARS548 / R3 dessus.
 - P4 : charge de calcul de la chaîne ramenée à la carte (Orin Nano, Qualcomm) ; remplacer la règle hyp. de choix du calculateur.
 - P5 : note algos/toolboxes MATLAB (principe, hypothèses, limites).
