@@ -2,7 +2,7 @@
 Ne change que sur décision d'équipe ou du client. Mis à jour le 03/12/2026.
 
 Projet 5A D&C ESTACA × Safran (Novalta) 2026-27. Groupe : Frésy, Boulos, Lebrat, Houidi, Payet, Masson.
-Simulateur : Lebrat + binôme (GitHub `Ro-Khepri`), depuis le 03/12/2026.
+Simulateur : Lebrat + binôme Ro-Khepri (GitHub `Ro-Khepri`), depuis le 03/12/2026.
 
 ## Sujet
 Architecture de perception d'environnement pour essaim de drones transportant une charge suspendue : détection, compréhension, anticipation d'obstacles statiques + dynamiques ; représentation partagée.
