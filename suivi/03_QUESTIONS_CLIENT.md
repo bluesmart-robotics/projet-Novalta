@@ -43,3 +43,12 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 17. Quelle base retenir pour l'équipement de perception ?
    Constat 03/12 : version légère (LiDAR Airy + caméra) 0,7 kg, 25 W, 1,3 k€, voit les lignes à ~130 m de jour mais ~50 m dans la fumée et pas la nuit ; version radar 1,2 kg, 50 W, plus chère, voit les lignes à ~115 m même dans la fumée. Lié à Q7, Q13, Q15.
    A : version légère (bas coût, jour). B : version radar (fumée, incendie).
+18. À quelle vitesse l'essaim chargé peut-il freiner ?
+   Constat 03/12 : c'est l'un des paramètres qui pèsent le plus sur la vitesse max sûre (entre 1 et 2 m/s², la version légère passe de 44 à 60 km/h).
+   A : Safran donne un ordre de grandeur. B : nous gardons 1,5 m/s² et présentons plusieurs valeurs.
+19. Dans quelle fumée l'essaim doit-il voler ?
+   Constat 03/12 : en fumée dense, la version légère voit deux fois moins loin (61 → 31 km/h), la version radar presque pas affectée.
+   A : près du panache, avec une visibilité donnée par Safran. B : panache contourné, fumée légère seulement.
+20. Le calculateur le plus puissant (AGX Orin) est-il aussi écarté ?
+   Constat 03/12 : l'Orin NX est écarté ; certaines architectures demandent plus de calcul qu'un Orin Nano.
+   A : oui, tout doit tenir sur une carte de type Orin Nano ou Qualcomm. B : non, si le budget le permet.
