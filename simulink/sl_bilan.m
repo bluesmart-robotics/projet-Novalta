@@ -165,26 +165,10 @@ v = a * (-t + sqrt(t^2 + 2 * libre / a));
 end
 
 function v = voit(s, m, az, el)
-% Directions (az, el) du repère plateau vues par le capteur s monté selon m (lacet, site),
-% comme dans sensor_budget
-Rm = [cos(m.yaw) -sin(m.yaw) 0; sin(m.yaw) cos(m.yaw) 0; 0 0 1] * ...
-     [cos(-m.pitch) 0 sin(-m.pitch); 0 1 0; -sin(-m.pitch) 0 cos(-m.pitch)];
-V = Rm.' * [cos(el) .* cos(az); cos(el) .* sin(az); sin(el) + zeros(size(az))];
-a = atan2(V(2, :), V(1, :));
-e = atan2(V(3, :), hypot(V(1, :), V(2, :)));
-if isfield(s, 'az_lim')
-    al = s.az_lim;
-    elim = s.el_lim;
-else
-    al = [-1 1] * s.fov_h / 2;
-    elim = [-1 1] * s.fov_v / 2;
-end
-if al(2) - al(1) >= 2*pi - 1e-6
-    vaz = true(size(a));
-else
-    vaz = a >= al(1) - 1e-9 & a <= al(2) + 1e-9;
-end
-v = vaz & e >= elim(1) - 1e-9 & e <= elim(2) + 1e-9;
+% Directions (az, el) du repère plateau vues par le capteur s monté selon m (lacet, site et
+% roulis, voir sl_rotation), comme dans sensor_budget quand le roulis est nul
+W = [cos(el(:)) .* cos(az(:)), cos(el(:)) .* sin(az(:)), sin(el(:)) + zeros(numel(az), 1)];
+v = reshape(sl_dans_champ(s, sl_rotation(m), W), size(az));
 end
 
 function p = debit_lidar(s)

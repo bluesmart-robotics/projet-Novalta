@@ -21,6 +21,11 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 03/12 : P1 tableau des hypothèses `docs/hypotheses.md` (86 hyp. ; plus sensibles : pixels sur cible fil, SER lignes, fumée caméras/LiDAR, décélération essaim, réflectivité LiDAR) [ML].
 - 03/12 : import du simulateur dans le repo GitHub (1 commit, [RK]) ; dossier `suivi/` + `CLAUDE.md` [ML].
 - 03/12 : P5 note algos `docs/algorithmes.md` (lecture seule, fichier:ligne) : toolbox = IMU/GNSS, EKF `insfilterMARG`, `trackerGNN`/`trackerJPDA`, `initcvekf`/`initekfimm`, `trackFuser` ; maison = modèles capteurs, regroupement χ², CPA/TTC, GOSPA, MC, vitesse max ; 12 questions Safran probables + réponses [ML].
+- 03/12 : Simulink, orientation et visualisation [RK] :
+  - blocs capteurs : liste « Direction » (défaut catalogue, avant, gauche, bas…) + curseurs lacet / site / roulis + x y z ; descripteur 7 colonnes (roulis), ancien format accepté ;
+  - bloc « Schéma des champs » : vues dessus / côté, carte azimut × site (angles morts, enveloppe à 30 et 100 m), montage 3D ; mis à jour en direct à chaque réglage, PNG au lancement ;
+  - bloc « Vol 3D animé » : trajectoire rectiligne dans la scène, points vus image par image, 1re détection des câbles, vidéo MP4 (V4 : caméra télé 70 m, Airy 30 m) ;
+  - tests : `test_simulink_blocs` 6/6, `tester_blocs(false)` 56/56, `test_cameras` 9/9 ; résultats `comparer_architectures` inchangés.
 
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7).
@@ -32,7 +37,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - P3 : scénario incendie dédié (aujourd'hui : panache dans S2 forêt) ; comparer V1 / C_ARS548 / R3 dessus.
 - P4 : charge de calcul de la chaîne ramenée à la carte (Orin Nano, Qualcomm) ; remplacer la règle hyp. de choix du calculateur.
 - P5 suite (option) : Doppler radar dans le pisteur ; régler P_D / fouillis JPDA et transitions IMM ; comparer `gospa_metric` à `trackGOSPAMetric` (`docs/algorithmes.md` § 8).
-- P6 : vitesse max sûre en simulation temporelle (Simulink = 1 trame, plateau immobile).
+- P6 : vitesse max sûre en simulation temporelle (Simulink : vol 3D animé en ligne droite, mais vitesse max encore calculée sur 1 trame).
 - P7 : AirSim caméra de profondeur + limite flux caméra.
 - Scénario menace latérale (pour juger R1, V7, couverture côtés).
 - Filtrage sol/végétation (fausses pistes LiDAR en forêt).
@@ -41,6 +46,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - Ménage repo : README (chemin OneDrive périmé), doublon `docs/plateau_capteurs-1.md`, fichiers .mat/.log versionnés.
 - Renommer configs capteurs A–D (≠ architectures A–D soutenance 1).
 - Préciser « SED » (carte de calcul citée en réunion).
+- Roulis des capteurs : aujourd'hui Simulink seulement ; à porter dans `sensor_architecture` et les campagnes MC si besoin [RK].
 
 ## DÉCISIONS PRISES
 - Cœur = MATLAB ; Simulink = blocs d'exploration d'architectures ; AirSim = complément visuel.
