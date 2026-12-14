@@ -27,6 +27,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
   - bloc « Vol 3D animé » : trajectoire rectiligne dans la scène, points vus image par image, 1re détection des câbles, vidéo MP4 (V4 : caméra télé 70 m, Airy 30 m) ;
   - tests : `test_simulink_blocs` 6/6, `tester_blocs(false)` 56/56, `test_cameras` 9/9 ; résultats `comparer_architectures` inchangés.
 
+- 14/12 : deck soutenance 3 « algorithmes » (13 slides + notes) : modèles capteurs, sources des formules, Sensor Fusion Toolbox (GNN/JPDA/IMM, réglages vs défauts), vue multi-capteurs (VIO/LIO non simulés, Q24) ; hors repo (`soutenance3/`) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7).
 - Arbitrages client : Q1, Q4, Q7, Q11–Q17.
