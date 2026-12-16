@@ -61,3 +61,6 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 23. Quel niveau de certification vise la perception ?
    Constat 03/12 : notre choix d'algorithme de suivi (simple et à temps de calcul garanti) est guidé par la certifiabilité ; un algorithme plus performant mais plus coûteux est gardé en option.
    A : niveau élevé → algorithmes simples dans la boucle de sécurité. B : démonstrateur sans certification → algorithme le plus performant.
+24. Faut-il évaluer la localisation par caméras ou LiDAR (VIO, LIO) en plus de la détection d'obstacles ?
+   Constat 14/12 : le sujet cite SLAM / VIO ; le simulateur localise la charge par IMU + GNSS + magnétomètre ; VIO, LIO et carte d'occupation pas encore simulés (prévus : odométrie avec dérive dans MATLAB, OpenVINS / FAST-LIO2 sur données AirSim).
+   A : oui → étude VIO / LIO (balancement, fumée, perte GNSS), au détriment du temps sur la détection. B : non → GNSS supposé disponible, effort sur la détection d'obstacles.
