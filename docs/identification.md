@@ -103,20 +103,20 @@ Sensibilité au rayon de rattachement (γ = 1) : 5 m → 8 OK / 4 faux ; 3 m →
 
 ## 6 bis. Résultats du 16/12 : scénario unique Novalta (`identification_benchmark`)
 
-Scénario `SU` (forêt + ligne HT, puis chantier ; 6 menaces : 3 conducteurs, mât et flèche de la grue, grand arbre). Mêmes détections pour les trois méthodes d'une architecture. Résultats : `evaluation/identification/identification_SU.csv`.
+Scénario `SU` (`docs/scenario_unique.md` : forêt + ligne HT, puis chantier ; + grand arbre de 46 m sur la route). 5 menaces : 3 conducteurs, flèche de la grue, grand arbre. Mêmes détections pour les trois méthodes d'une architecture. Résultats : `evaluation/identification/identification_SU.csv`.
 
-| Architecture | Méthode | Identifiées | À ≥ 40 m | Mauvaise classe confirmée | Distance d'identification (conducteurs ; grue ; arbre) |
-|---|---|---|---|---|---|
-| **V8** (Airy + 3 × GS 6 mm) | **guidée, dans le pisteur** | 6/6 | **6/6** | 2 (conducteurs) | 44–52 m ; 47–51 m ; 50 m |
-| V8 | groupe 3D, dans le pisteur | 6/6 | 6/6 | 3 | 102–110 m ; 95–97 m ; 80 m |
-| V8 | groupe 3D, a posteriori (09/12) | 6/6 | 6/6 | 3 | 86–94 m ; 81–86 m ; 80 m |
-| V8_AXE (V8 + GS 16 mm dans l'axe) | guidée, dans le pisteur | 6/6 | 6/6 | 3 | 43–51 m ; 47–52 m ; 51 m |
-| V1 (Airy + GS 16 mm) | guidée, dans le pisteur | 3/6 | 3/6 | 0 | non (pylône à 25 m de la route, hors du champ de la télé) ; 49–51 m ; 52 m |
+| Architecture | Méthode | Identifiées | À ≥ 40 m | Mauvaise classe confirmée | Distance d'identification (conducteurs ; flèche ; arbre) | Fausses alertes |
+|---|---|---|---|---|---|---|
+| **V8** (Airy + 3 × GS 6 mm) | **guidée, dans le pisteur** | 5/5 | **5/5** | 2 (conducteurs) | 44–52 m ; 51 m ; 50 m | 5 |
+| V8 | groupe 3D, dans le pisteur | 5/5 | 5/5 | 3 | 74–82 m ; 104 m ; 87 m | 6 |
+| V8 | groupe 3D, a posteriori (09/12) | 5/5 | 5/5 | 2 | 74–82 m ; 104 m ; 87 m | 4 |
+| V8_AXE (V8 + GS 16 mm dans l'axe) | guidée, dans le pisteur | 5/5 | 5/5 | 2 | 44–52 m ; 52 m ; 53 m | 16 |
+| V1 (Airy + GS 16 mm) | guidée, dans le pisteur | 2/5 | 2/5 | 0 | non (pylône à 25 m de la route, hors du champ de la télé) ; 51 m ; 52 m | 4 |
 
 Lecture :
-- **Les distances de la méthode guidée sont les seules cohérentes avec la physique** : le calcul du 09/12 (20 px) donne 46 m pour un arbre et 56 m pour un pylône avec une GS 6 mm. Les anciennes méthodes annonçaient 80 à 200 m : des étiquettes caméra mal placées (distance à ±15 %) et cumulées par Bayes, pas une vraie identification.
-- **V8 tient l'exigence de 40 m pour les 6 menaces**, avec 4 à 12 m de marge.
-- **La télé dans l'axe (V8_AXE) n'allonge pas l'identification** : elle ne peut classer qu'un objet mesuré en distance, donc à la portée du LiDAR (~50 m). Pour identifier au-delà, il faudrait un capteur de distance qui porte plus loin (radar, stéréo à grande base) ; ce n'est pas exigé.
+- **Les distances de la méthode guidée sont les seules cohérentes avec la physique** : le calcul du 09/12 (20 px) donne 46 m pour un arbre et 56 m pour un pylône avec une GS 6 mm. Les anciennes méthodes annonçaient 74 à 104 m (jusqu'à 200 m sur la première version du scénario) : des étiquettes caméra mal placées (distance à ±15 %) et cumulées par Bayes, pas une vraie identification. C'est aussi l'explication du « 8/11 à 40 m » du 09/12, non retrouvé par [ML] sur S2.
+- **V8 tient l'exigence de 40 m pour les 5 menaces**, avec 4 à 12 m de marge.
+- **La télé dans l'axe (V8_AXE) n'allonge pas l'identification** : elle ne peut classer qu'un objet mesuré en distance, donc à la portée du LiDAR (~50 m). Elle ajoute des fausses alertes (16 contre 5). Pour identifier au-delà, il faudrait un capteur de distance qui porte plus loin (radar, stéréo à grande base) ; ce n'est pas exigé.
 - **V1 ne voit pas les côtés** : le pylône de la ligne est à 25 m de la route, hors des ±9° de la télé ; la ligne n'est pas identifiée.
 - **Mauvaises classes restantes** : des conducteurs reçoivent l'étiquette du pylône ou d'un arbre derrière eux (le fil, trop fin, est sur le même rayon). Pour la sécurité, le fil reste un obstacle suivi ; à traiter par une classe « ligne » déduite de la géométrie (objet fin et long entre deux pylônes).
 
@@ -126,9 +126,10 @@ Lecture :
 2. **Simulink** : le modèle d'identification n'existe qu'en MATLAB. Le bloc Simulink (`simulink/perception_charge_lib.slx`) ne peut être modifié qu'après confirmation que l'autre membre de l'équipe a été prévenu (CLAUDE.md, § 2).
 3. **Matrice de confusion mesurée** sur un vrai classifieur (images AirSim, [ML]) à la place de l'hyp. 20 px.
 4. **Plusieurs pistes par objet haut** (le grand arbre en donne 3, à différentes hauteurs) : regrouper par colonne verticale.
-5. **Caractérisation** : la taille est estimée par détection et moyennée par groupe. Pas encore d'erreur d'estimation ni de test à la forme (hauteur, ligne ou pylône).
-6. **LiDAR et radar** : non classants. Une classe par forme de nuage de points est une piste ouverte.
-7. **Questions client** : Q29 (résolution minimale pour identifier un arbre ou un pylône à 40 m) et Q30 (classification sur 120° ou détection seule) ajoutées à `suivi/03`.
+5. **Bâtiment** : pas de classe au catalogue (bâtiment et engins en « véhicule ») ; à décider avec [ML] (classeur, catalogues).
+6. **Caractérisation** : la taille est estimée par détection et moyennée par groupe. Pas encore d'erreur d'estimation ni de test à la forme (hauteur, ligne ou pylône).
+7. **LiDAR et radar** : non classants. Une classe par forme de nuage de points est une piste ouverte.
+8. **Questions client** : Q29 (résolution minimale pour identifier un arbre ou un pylône à 40 m) et Q30 (classification sur 120° ou détection seule) ajoutées à `suivi/03`.
 
 ## 8. Fichiers
 

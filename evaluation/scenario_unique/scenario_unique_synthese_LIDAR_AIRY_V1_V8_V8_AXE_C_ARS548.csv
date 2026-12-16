@@ -1,6 +1,6 @@
-capteur;reference;prix_eur;masse_kg;puissance_W;rate_Hz;dmin_SU_foret_ligne_chantier;preavis_SU_foret_ligne_chantier;menaces_vues;preavis_min_s;ok_preavis_2s2;ok_preavis;ok_d40
-LIDAR_AIRY;LiDAR seul : RoboSense Airy;1226;0.41;20;10;29.2125481697637;1.3923691710626;6/6;1.3923691710626;0;0;0
-V1;V1 - Léger : Airy + caméra télé global shutter (RPi GS 16 mm);1313.72;0.585;21;30;120.193086429362;7.96697898272323;6/6;7.96697898272323;1;1;1
-V8;V8 - Identification ±67° : Airy + 3 x RPi GS 6 mm (0°, ±45°);1423.37;0.692;23;30;46.9153831365583;2.66697898272323;6/6;2.66697898272323;1;1;1
-V8_AXE;V8_AXE - V8 + télé dans l'axe : Airy + 3 x RPi GS 6 mm + RPi GS 16 mm;1511.09;0.867;24;30;120.193086429362;7.96697898272323;6/6;7.96697898272323;1;1;1
-C_ARS548;C_ARS548 : C avec radar Continental (Aumovio) ARS 548 RDI + caméra télé + thermique;6422.80824561404;0.89;33.5;30;111.737612181476;7.3461845855313;6/6;7.3461845855313;1;1;1
+capteur;reference;prix_eur;masse_kg;puissance_W;rate_Hz;dmin_SU_foret_chantier;preavis_SU_foret_chantier;menaces_vues;preavis_min_s;ok_preavis_2s2;ok_preavis;ok_d40
+LIDAR_AIRY;LiDAR seul : RoboSense Airy;1226;0.41;20;10;29.2125481697637;1.3923691710626;5/5;1.3923691710626;0;0;0
+V1;V1 - Léger : Airy + caméra télé global shutter (RPi GS 16 mm);1313.72;0.585;21;30;130.010215100136;8.66181249696246;5/5;8.66181249696246;1;1;1
+V8;V8 - Identification ±67° : Airy + 3 x RPi GS 6 mm (0°, ±45°);1423.37;0.692;23;30;47.4362175959233;2.72847916362912;5/5;2.72847916362912;1;1;1
+V8_AXE;V8_AXE - V8 + télé dans l'axe : Airy + 3 x RPi GS 6 mm + RPi GS 16 mm;1511.09;0.867;24;30;130.010215100136;8.66181249696246;5/5;8.66181249696246;1;1;1
+C_ARS548;C_ARS548 : C avec radar Continental (Aumovio) ARS 548 RDI + caméra télé + thermique;6422.80824561404;0.89;33.5;30;111.737612181476;7.3461845855313;5/5;7.3461845855313;1;1;1

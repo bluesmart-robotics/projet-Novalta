@@ -54,7 +54,7 @@ tc.verifyEqual(E.f_min, 5);
 end
 
 function testScenarioUnique(tc)
-% scénario unique : sans fumée ; menaces = grand arbre, conducteurs de la ligne, grue sur la route
+% scénario unique : sans fumée ; menaces = grand arbre, conducteurs de la ligne, flèche de grue
 cfg = scenario_config('SU');
 w = init_world(cfg.env);
 tc.verifyEmpty(w.smoke_zones);
@@ -69,5 +69,5 @@ for t = 0:0.25:cfg.T
     entre(ids(in)) = true;
 end
 noms = {w.objects(entre).name};
-tc.verifyTrue(all(ismember({'grand_arbre', 'conducteur_1_1', 'grue_1_mat'}, noms)), strjoin(noms, ', '));
+tc.verifyTrue(all(ismember({'grand_arbre', 'conducteur_1_1', 'grue_fleche'}, noms)), strjoin(noms, ', '));
 end

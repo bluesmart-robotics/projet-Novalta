@@ -1,35 +1,36 @@
 function cfg = scenario_config(nom, varargin)
 %SCENARIO_CONFIG  Configuration des scénarios de perception (à passer à run_perception_scenario).
 %
-%   cfg = scenario_config('SU')                         SCÉNARIO UNIQUE Novalta (16/12, référence) :
-%                                                       forêt traversée par une ligne HT, puis
-%                                                       arrivée sur le chantier (grue sur la route)
+%   cfg = scenario_config('SU')                         SCÉNARIO UNIQUE (Novalta 16/12) : forêt, ligne HT,
+%                                                       puis arrivée sur le chantier ; jour, sans fumée
 %   cfg = scenario_config('S2')                         pylône et lignes HT en croisière (forêt)
 %   cfg = scenario_config('S3')                         drone intrus lent (montagne)
 %   cfg = scenario_config('S3b')                        vol d'oiseaux (mer)
 %   cfg = scenario_config(nom, 'arch', 'C', 'smoke', 0.7, 'night', 1, 'filter', 'imm', ...)
 %   Options communes : arch ('C'), smoke (0), night (0), filter (selon scénario), lidar360 (0),
 %   nav (1 : pose du plateau estimée IMU + GNSS ; 0 : pose vraie),
-%   seed (7, bruit capteurs), assoc ('gnn'), mode ('central'),
+%   seed (7, bruit capteurs), assoc ('gnn'), mode ('central'), figures (true),
 %   scene ([] : géométrie nominale ; entier : tirage de la géométrie, cap de l'intrus en S3,
 %   oiseaux en S3b, pour les campagnes Monte-Carlo). Les constantes propres à chaque scénario sont ci-dessous.
 o = struct('arch', 'C', 'smoke', 0, 'night', 0, 'filter', '', 'lidar360', 0, 'nav', 1, ...
-    'seed', 7, 'assoc', 'gnn', 'mode', 'central', 'scene', []);
+    'seed', 7, 'assoc', 'gnn', 'mode', 'central', 'scene', [], 'figures', true);
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k + 1}; end
 V_ESSAIM = 50/3.6;
 % Altitudes : centre du PLATEAU porte-capteurs (la charge). Valeurs = ancienne altitude des drones
 % - 1,2 m (h_drones, init_platform), pour garder l'enveloppe de collision au même endroit.
 switch upper(nom)
     case 'SU'
-        % Même forêt et même ligne HT que S2, sans fumée (hors étude) ; même altitude (les
-        % conducteurs, ~52 m, coupent la tranche de vol) ; puis chantier dans la clairière
-        % (x ≈ 700 m) : la grue 1 est sur la route. Un grand arbre en lisière (46 m, hyp.) dépasse
-        % la canopée sur la route. Menaces : grand arbre, conducteurs, grue 1 (mât, flèche).
-        ALTITUDE = 51.8; DEPART = [100; 0]; DUREE = 45;
+        % Scénario unique : même départ, même altitude et même ligne HT que S2 (x = 400 m),
+        % puis le plateau continue jusqu'au chantier de la clairière (x = 700 m) : grue dont la
+        % flèche coupe la route (menace), bâtiment, engins (sous la trajectoire). Jour, sans fumée.
+        % Ajout [RK] 16/12 : un grand arbre en lisière (46 m, hyp.) dépasse la canopée sur la route,
+        % pour évaluer l'identification « arbre » exigée par Novalta (les autres arbres sont sous
+        % la tranche de vol).
+        ALTITUDE = 51.8; DEPART = [100; 0]; DUREE = 48;
         w0 = init_world('foret_chantier');
         arbre = make_obstacle('grand_arbre', 'terrain_arbre', 'cyl', 'p', [560; -6; terrain_height(560, -6, w0)], ...
             'r', 3, 'h', 46);
-        cfg = struct('name', 'SU_foret_ligne_chantier', 'env', 'foret_chantier', 'objects', arbre, ...
+        cfg = struct('name', 'SU_foret_chantier', 'env', 'foret_chantier', 'objects', arbre, ...
             'center', DEPART, 'h', ALTITUDE, 'T', DUREE, 'filter', 'cv');
     case 'S2'
         % Le plateau traverse la forêt à une altitude qui coupe la ligne HT (conducteurs ~52 m,
@@ -75,6 +76,7 @@ end
 cfg.assoc = o.assoc; cfg.mode = o.mode;
 cfg.arch = o.arch; cfg.lidar360 = o.lidar360; cfg.nav = o.nav; cfg.V = V_ESSAIM; cfg.seed = o.seed;
 cfg.world_opt = {'smoke', o.smoke, 'night', o.night};
+cfg.figures = o.figures;
 if ~isempty(o.filter), cfg.filter = o.filter; end
 suffixe = '';
 if o.smoke > 0, suffixe = [suffixe sprintf('_fumee%02.0f', 10*o.smoke)]; end

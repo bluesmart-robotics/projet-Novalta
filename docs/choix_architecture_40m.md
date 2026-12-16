@@ -177,21 +177,21 @@ Fait sur le poste (09/12) :
 
 ## 8 bis. Mise à jour du 16/12 : scénario unique Novalta, simulateur aligné
 
-Depuis le 16/12, le simulateur applique les exigences ci-dessus (`init/exigences.m`) et le scénario unique demandé par Novalta (`scenario_config('SU')` : forêt avec ligne HT, puis chantier ; 6 menaces). La base proposée existe sous le nom **V8** (et V8_AXE avec la télé dans l'axe). Calculateur : Orin Nano (Orin NX n'est plus choisi).
+Depuis le 16/12, le simulateur applique les exigences ci-dessus (`init/exigences.m`) et le scénario unique demandé par Novalta (`scenario_config('SU')`, `docs/scenario_unique.md` : forêt avec ligne HT, puis chantier ; + grand arbre ; 5 menaces). La base proposée existe sous le nom **V8** (et V8_AXE avec la télé dans l'axe). Calculateur : Orin Nano (Orin NX n'est plus choisi).
 
 | Architecture | Masse banc (kg) | Système (kg, IMU + batterie 1 h) | Dernière menace détectée | Préavis | Identifiées à ≥ 40 m |
 |---|---|---|---|---|---|
 | Airy seul | 0,41 | 0,67 | 29 m | 1,4 s (non conforme) | — (pas de caméra) |
-| V1 (Airy + GS 16 mm) | 0,59 | 0,88 | 120 m | 8,0 s | 3/6 (pylône hors du champ télé) |
-| **V8 (Airy + 3 × GS 6 mm)** | **0,69** | **1,02** | **47 m** | **2,7 s** | **6/6 (44–52 m)** |
-| V8_AXE (V8 + GS 16 mm) | 0,87 | 1,24 | 120 m | 8,0 s | 6/6 (43–52 m) |
+| V1 (Airy + GS 16 mm) | 0,59 | 0,88 | 130 m | 8,7 s | 2/5 (pylône hors du champ télé) |
+| **V8 (Airy + 3 × GS 6 mm)** | **0,69** | **1,02** | **47 m** | **2,7 s** | **5/5 (44–52 m)** |
+| V8_AXE (V8 + GS 16 mm) | 0,87 | 1,24 | 130 m | 8,7 s | 5/5 (44–53 m) |
 | C_ARS548 (radar + télé + thermique, 3 types) | 0,89 | 1,32 | 112 m | 7,3 s | non évalué (3 types) |
 
 Sources : `evaluation/scenario_unique/` (banc de détection), `evaluation/identification/identification_SU.csv` (identification, méthode guidée), `sensor_budget` (masse système). La masse « banc » est sans les 20 % d'intégration.
 
 Lecture :
-- **V8 tient les exigences du scénario unique** (identification à ≥ 40 m des 6 menaces, préavis 2,7 s ≥ 2,2 s, ~1 kg sur 5 kg), avec une marge étroite : 4 à 12 m sur l'identification, 0,5 s sur le préavis (la dernière menace détectée est un conducteur, vu par le LiDAR et les caméras vers 47 m).
-- **La télé dans l'axe** allonge la détection (120 m) mais pas l'identification : elle ne classe que les objets que le LiDAR mesure. Option à garder si Novalta veut voir loin dans l'axe (facultatif au-delà de ~50 m).
+- **V8 tient les exigences du scénario unique** (identification à ≥ 40 m des 5 menaces, préavis 2,7 s ≥ 2,2 s, ~1 kg sur 5 kg), avec une marge étroite : 4 à 12 m sur l'identification, 0,5 s sur le préavis (la dernière menace détectée est un conducteur, vu vers 47 m).
+- **La télé dans l'axe** allonge la détection (130 m) mais pas l'identification : elle ne classe que les objets que le LiDAR mesure. Option à garder si Novalta veut voir loin dans l'axe (facultatif au-delà de ~50 m).
 - **V1** échoue sur la ligne : le pylône est à 25 m de la route, hors des ±9° de la télé.
 - Les chiffres d'identification dépendent de l'hypothèse de 20 px (H87, Q29) ; la matrice de confusion d'un vrai classifieur ([ML], images AirSim) les remplacera.
 

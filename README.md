@@ -26,6 +26,7 @@ Configuration requise : MATLAB R2026b et Sensor Fusion and Tracking Toolbox.
 
 ```matlab
 startup_sim
+run_SU                      % SCÉNARIO UNIQUE (16/12) : forêt + ligne HT, puis chantier (docs\scenario_unique.md)
 R = run_perception_scenario(scenario_config('SU', 'arch', 'V8'))   % scénario unique Novalta, base V8 (Airy + 3 caméras)
 identification_benchmark    % identification des menaces sur SU (V8, V8_AXE, V1 ; 3 méthodes de fusion)
 sensor_budget({'V1', 'V8', 'V8_AXE', 'C_ARS548'})   % masse système (< 5 kg), champ exigé, préavis par classe
@@ -77,7 +78,7 @@ matlab -batch "startup_sim; run_S2_pylone"
 ## Structure
 
 ```
-Simulateur\
+projet-novalta\
 ├── startup_sim.m
 ├── init\            sensor_catalog (capteurs candidats, prix), sensor_architecture (A/B/C/D + variantes
 │                    de C + architectures LiDAR L1–L4 + radar / mixtes R1–R4 + LIDAR_<ID> / RADAR_<ID> / C_<ID>
@@ -104,7 +105,10 @@ Simulateur\
 ├── tests\           test_perception, run_all_tests
 ├── docs\            plateau_capteurs.md (montage, résultats), brancher_modele_capteur.md,
 │                    lidar_robosense.md, architectures_lidar.md (L1–L4), radars_reels.md (radars, R1–R4),
-│                    specs_capteurs_lidar_camera.xlsx (tableau LiDAR, caméras, radars, prix)
+│                    specs_capteurs_lidar_camera.xlsx (tableau LiDAR, caméras, radars, prix),
+│                    algorithmes.md (recensement des algorithmes), demo_reunion_algorithmes.md (démo),
+│                    principe_capteurs.md (radar, LiDAR, caméra), archi_camera_radar.md,
+│                    charge_calcul.md (P4), choix_architecture_40m.md, identification.md, hypotheses.md
 ├── lidar_study\     étude LiDAR autonome (MATLAB pur) : lecture du tableau, scènes 3D forêt / BTP
 └── _archive\        ancienne étude (dynamique de l'essaim, capteurs sur les drones, Simulink).
                      Hors du chemin MATLAB, gardée pour revenir à des capteurs sur les drones.
