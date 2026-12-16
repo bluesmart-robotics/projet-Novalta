@@ -108,7 +108,8 @@ projet-novalta\
 │                    specs_capteurs_lidar_camera.xlsx (tableau LiDAR, caméras, radars, prix),
 │                    algorithmes.md (recensement des algorithmes), demo_reunion_algorithmes.md (démo),
 │                    principe_capteurs.md (radar, LiDAR, caméra), archi_camera_radar.md,
-│                    charge_calcul.md (P4), choix_architecture_40m.md, identification.md, hypotheses.md
+│                    charge_calcul.md (P4), choix_architecture_40m.md, identification.md, hypotheses.md,
+│                    scenario_unique.md, fonctionnement_run_SU.md (chaîne run_SU pas à pas)
 ├── lidar_study\     étude LiDAR autonome (MATLAB pur) : lecture du tableau, scènes 3D forêt / BTP
 └── _archive\        ancienne étude (dynamique de l'essaim, capteurs sur les drones, Simulink).
                      Hors du chemin MATLAB, gardée pour revenir à des capteurs sur les drones.

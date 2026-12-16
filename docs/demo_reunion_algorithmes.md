@@ -2,6 +2,8 @@
 
 Rédigé le 16/12/2026 [ML]. La prochaine réunion porte sur les **algorithmes** et les **blocs MATLAB / Simulink** utilisés. On montre le simulateur en direct pour faire voir ce qui a été fait et l'expliquer.
 
+**Scénario unique (Airy + 3 × GS 6 mm) expliqué pas à pas, résultats du run du 16/12 sur 82ca171 : `docs/fonctionnement_run_SU.md`.** Ce guide date d'avant `run_SU` (il montre S2).
+
 Sources : `docs/algorithmes.md` (détail de chaque algorithme, `fichier:ligne`, questions probables), `simulink/README.md`, `docs/identification.md`, `docs/choix_architecture_40m.md`.
 
 **Testé le 16/12** (`main` fd3a152) : toutes les commandes du § 3 tournent. Durées : C_ARS548 52 s, IMM 81 s (à lancer avant la séance), JPDA 37 s ; `tester_blocs(false)` 56/56 en 22 s. Refaire une répétition la veille (§ 5).
