@@ -38,6 +38,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 16/12 : `docs/charge_calcul.md` (P4, papier) : la détection d'objets sur image domine ; Orin Nano possible avec YOLOv8n INT8 ou fenêtres guidées par le LiDAR ; pas de réduction à 640 px sans recalcul ; « SED » non identifiée (Q32) [ML].
 - 16/12 : calculs MATLAB (S2, `main` fd3a152) : CR1 1,27 kg / 49 W / 3,3 k€, alerte à temps 3/3 conducteurs ; base Airy + 3 × GS 6 mm 0,91 kg / 37 W / 1,95 k€, 1/3 seulement (93 / 39 / 26 m), 5 fausses alertes ; 0/3 conducteurs identifiés (déduits des pylônes) ; « 8/11 à 40 m » non retrouvé sur S2 ; guide de démo : toutes les commandes OK, `tester_blocs(false)` 56/56 ; `scenario_config` ignore 'figures' ; bilan CR2 choisit un Orin Nano (règle incohérente) [ML].
 - 16/12 : ménage : doublon `docs/plateau_capteurs-1.md` supprimé ; README (racine, liste des docs) [ML].
+- 16/12 : essais base LiDAR sur S2 (3 graines, `docs/resultats_calc_16-12.md`) : Airy + 3 × GS 6 mm tient le préavis 2,2 s sur 2/9 conducteurs, IMM ou confirmation [2 3] n’y changent rien (plus de fausses alertes) ; + caméra GS 16 mm dans l’axe (1,12 kg / 38 W / 2,04 k€) : 9/9, alerte à 50–125 m ; fausses alertes 9–15 / min à traiter ; option `cfg.confirm` ajoutée à `run_perception_scenario` ; `test_perception` 27/27 [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
 - Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30, Q32.

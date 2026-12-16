@@ -84,3 +84,67 @@ Chiffres C_ARS548 (pour mémoire), temps d'alerte c1 / c2 / c3 :
 - JPDA : 5,9 / 6,3 / **−0,6 s**
 
 Identification 0/3 dans les trois cas. Pendant la démo, l'IMM prend environ 1 min 20 : à prévoir, ou bien lancer le calcul avant la réunion.
+
+## Essais d'amélioration de la base LiDAR (REF) – S2, chaîne complète
+
+Lancés le 16/12 depuis le clone `Simulateur`, branche `claude/essais-base-lidar-16-12`. Variantes testées :
+- REF seule, puis REF + caméra télé dans l'axe (`+cam_rpi_gs16@0@0`, notée G16) ;
+- filtre de suivi CV ou IMM ;
+- confirmation des pistes [3 5] (défaut) ou [2 3], via la nouvelle option `cfg.confirm` ;
+- graines de bruit 7, 11 et 23.
+
+Préavis = entrée du conducteur dans l'enveloppe (20,05 / 20,35 / 20,6 s) − instant d'alerte. Exigence : préavis ≥ 2,2 s.
+
+Bilan REF + GS16 (`sensor_budget`) : 1,12 kg avec les +20 % d'intégration (0,94 kg sans), 38 W, 2 037 € HT, Orin NX. Par rapport à REF, c'est 0,2 kg, 1 W et 87 € de plus.
+
+### Synthèse sur 3 graines (9 couples conducteur × graine par variante)
+
+| Variante | Préavis ≥ 2,2 s | Préavis le plus court | Fausses alertes / min (moy.) | Fausses pistes (moy.) | Calcul |
+|---|---|---|---|---|---|
+| REF CV [3 5] (défaut) | 2/9 | −0,2 s | 10,7 | 1,0 | 16 s |
+| REF IMM [3 5] | 2/9 | 0,1 s | 12,9 | 1,0 | 38 s |
+| REF CV [2 3] | 2/9 | 0,2 s | 12,2 | 2,0 | 10 s |
+| REF IMM [2 3] | 2/9 | 0,1 s | 14,3 | 2,3 | 34 s |
+| **G16 CV [3 5]** | **9/9** | 2,2 s | 12,2 | 1,7 | 12 s |
+| G16 IMM [3 5] | 9/9 | 2,6 s | 17,9 | 2,3 | 40 s |
+| G16 CV [2 3] | 9/9 | 2,5 s | 13,6 | 3,7 | 12 s |
+| G16 IMM [2 3] | 8/9 | 2,2 s | 17,9 | 5,0 | 40 s |
+
+Identification : 0/3 conducteurs identifiés dans 23 essais sur 24. Seul G16 IMM [3 5], graine 23, en identifie 2/3.
+
+Conclusions :
+- **C'est la caméra GS16 dans l'axe qui fait tenir le préavis.** Avec elle, les alertes partent à 50–125 m au lieu de 15–93 m.
+- L'IMM et la confirmation [2 3] ne règlent pas le problème de REF. Ils ajoutent des fausses alertes, et l'IMM triple le temps de calcul.
+- Le meilleur compromis est G16 en CV avec la confirmation par défaut [3 5].
+- Les fausses alertes restent élevées (≈ 9 à 15 / min selon la graine). C'est le prochain point à traiter.
+
+### Détail par graine (distances d'alerte c1 / c2 / c3 ; préavis c1 / c2 / c3)
+
+| Variante | Graine | Distance d'alerte (m) | Préavis (s) | ≥ 2,2 s | FA / min | Fausses pistes | Identification | Calcul |
+|---|---|---|---|---|---|---|---|---|
+| REF CV [3 5] | 7 | 93 / 39 / 26 | 5,5 / 1,6 / 0,6 | 1/3 | 10,7 | 1 | 0/3 (3 faux) | 17 s |
+| REF CV [3 5] | 11 | 46 / 30 / 28 | 2,1 / 0,9 / 0,7 | 0/3 | 12,9 | 1 | 0/3 (2 faux) | 16 s |
+| REF CV [3 5] | 23 | 66 / 44 / 15 | 3,4 / 1,9 / −0,2 | 1/3 | 8,6 | 1 | 0/3 (2 faux) | 15 s |
+| REF IMM [3 5] | 7 | 93 / 39 / 27 | 5,5 / 1,6 / 0,6 | 1/3 | 12,9 | 1 | 0/3 (3 faux) | 38 s |
+| REF IMM [3 5] | 11 | 46 / 37 / 28 | 2,1 / 1,4 / 0,7 | 0/3 | 15,0 | 1 | 0/3 (3 faux) | 42 s |
+| REF IMM [3 5] | 23 | 65 / 42 / 19 | 3,4 / 1,8 / 0,1 | 1/3 | 10,7 | 1 | 0/3 (2 faux) | 34 s |
+| REF CV [2 3] | 7 | 93 / 32 / 28 | 5,5 / 1,1 / 0,7 | 1/3 | 15,0 | 5 | 0/3 (3 faux) | 11 s |
+| REF CV [2 3] | 11 | 40 / 45 / 41 | 1,6 / 2,0 / 1,7 | 0/3 | 12,9 | 1 | 0/3 (2 faux) | 10 s |
+| REF CV [2 3] | 23 | 70 / 44 / 21 | 3,8 / 1,9 / 0,2 | 1/3 | 8,6 | 0 | 0/3 (3 faux) | 10 s |
+| REF IMM [2 3] | 7 | 93 / 37 / 28 | 5,5 / 1,4 / 0,7 | 1/3 | 19,3 | 5 | 0/3 (3 faux) | 35 s |
+| REF IMM [2 3] | 11 | 32 / 37 / 41 | 1,1 / 1,4 / 1,7 | 0/3 | 17,2 | 1 | 0/3 (3 faux) | 33 s |
+| REF IMM [2 3] | 23 | 68 / 42 / 19 | 3,6 / 1,8 / 0,1 | 1/3 | 6,4 | 1 | 0/3 (2 faux) | 35 s |
+| G16 CV [3 5] | 7 | 118 / 117 / 121 | 7,2 / 7,2 / 7,4 | 3/3 | 12,9 | 1 | 0/3 (2 faux) | 13 s |
+| G16 CV [3 5] | 11 | 124 / 49 / 95 | 7,7 / 2,2 / 5,5 | 3/3 | 15,0 | 1 | 0/3 (3 faux) | 12 s |
+| G16 CV [3 5] | 23 | 117 / 106 / 96 | 7,2 / 6,4 / 5,6 | 3/3 | 8,6 | 3 | 0/3 (3 faux) | 12 s |
+| G16 IMM [3 5] | 7 | 118 / 117 / 121 | 7,2 / 7,2 / 7,4 | 3/3 | 17,2 | 4 | 0/3 (2 faux) | 41 s |
+| G16 IMM [3 5] | 11 | 124 / 53 / 85 | 7,7 / 2,6 / 4,8 | 3/3 | 15,0 | 0 | 0/3 (3 faux) | 37 s |
+| G16 IMM [3 5] | 23 | 117 / 106 / 78 | 7,2 / 6,4 / 4,3 | 3/3 | 21,5 | 3 | 2/3 (3 faux) | 42 s |
+| G16 CV [2 3] | 7 | 120 / 117 / 126 | 7,4 / 7,2 / 7,7 | 3/3 | 15,0 | 5 | 0/3 (2 faux) | 13 s |
+| G16 CV [2 3] | 11 | 79 / 52 / 73 | 4,5 / 2,5 / 4,0 | 3/3 | 19,3 | 2 | 0/3 (2 faux) | 12 s |
+| G16 CV [2 3] | 23 | 116 / 122 / 106 | 7,1 / 7,6 / 6,3 | 3/3 | 6,4 | 4 | 0/3 (3 faux) | 12 s |
+| G16 IMM [2 3] | 7 | 120 / 117 / 121 | 7,4 / 7,2 / 7,4 | 3/3 | 19,3 | 8 | 0/3 (2 faux) | 41 s |
+| G16 IMM [2 3] | 11 | 93 / 51 / 85 | 5,5 / 2,4 / 4,8 | 3/3 | 23,6 | 3 | 0/3 (2 faux) | 37 s |
+| G16 IMM [2 3] | 23 | 118 / 48 / 106 | 7,2 / 2,2 / 6,3 | 2/3 | 10,7 | 4 | 0/3 (3 faux) | 41 s |
+
+Tests : `runtests('tests/test_perception.m')` : 27 passés, 0 échec (95 s, lancement de MATLAB compris).
