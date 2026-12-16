@@ -17,6 +17,9 @@ function TR = run_tracker(D, opt)
 %   TR.t (K x 1) ; TR.tracks{k} : struct array (id, pos 1x3, vel 1x3, P 6x6, truth, age) ;
 %   TR.n_clusters, TR.cl_truth{k} (vérité majoritaire de chaque groupe, pour l'évaluation) ;
 %   TR.cpu_step : temps de calcul moyen du suivi par pas [s] (regroupement + pisteurs + fusion).
+%   Si D a été étiqueté par identifier_detections (champ D.ll) : TR.cl_pos{k}, TR.cl_ll{k}
+%   (log-vraisemblance de classe par groupe, somme de ses détections), TR.cl_taille{k}
+%   (taille estimée moyenne du groupe) : entrées de identifier_pistes.
 if nargin < 2, opt = struct(); end
 def = struct('dt', 0.05, 't0', 0, 't1', max(D.t), 'filter', 'cv', 'assoc', 'gnn', 'mode', 'central', ...
     'eps', 2.5, 'gate', 50, 'coarse', 300, 'confirm', [3 5], 'delete', [20 25], 'z_min', -Inf, ...
@@ -43,6 +46,8 @@ tk = (opt.t0 + opt.dt):opt.dt:opt.t1;
 K = numel(tk);
 TR.t = tk(:); TR.tracks = cell(K, 1); TR.n_clusters = zeros(K, 1); TR.cl_truth = cell(K, 1);
 TR.n_clusters_all = zeros(K, 1);
+ident = isfield(D, 'll');     % détections étiquetées : log-vraisemblances de classe par groupe
+TR.cl_pos = cell(K, 1); TR.cl_ll = cell(K, 1); TR.cl_taille = cell(K, 1);
 TR.opt = opt;
 vide = struct('id', {}, 'pos', {}, 'vel', {}, 'P', {}, 'truth', {}, 'age', {});
 j0 = find(D.t > opt.t0, 1); if isempty(j0), j0 = numel(D.t) + 1; end
@@ -54,6 +59,7 @@ for k = 1:K
     fen = j0:j1 - 1; j0 = j1;
     t_cpu = tic;
     tru_all = []; trk_all = [];
+    pos_k = zeros(0, 3); ll_k = []; tai_k = [];
     for g = 1:nT
         sel = fen(ismember(D.src(fen), groupes{g}));
         dets = {};
@@ -71,6 +77,13 @@ for k = 1:K
                 dets{end+1} = objectDetection(tk(k), Cl.pos(c, :).', ...
                     'MeasurementNoise', reshape(Cl.cov(c, :), 3, 3), 'SensorIndex', g, ...
                     'ObjectAttributes', struct('truth', tru(c))); %#ok<AGROW>
+                if ident                  % identité : somme des log-vraisemblances du groupe
+                    mem = sel(Cl.label == c);
+                    ll_k = [ll_k; sum(D.ll(mem, :), 1)]; %#ok<AGROW>
+                    tm = D.taille(mem); tm = tm(D.lab(mem) > 0);
+                    tai_k = [tai_k; mean(tm)]; %#ok<AGROW>
+                    pos_k = [pos_k; Cl.pos(c, :)]; %#ok<AGROW>
+                end
             end
             TR.n_clusters(k) = TR.n_clusters(k) + nnz(garde);
             tru_all = [tru_all; tru(garde)]; %#ok<AGROW>
@@ -94,6 +107,7 @@ for k = 1:K
     end
     cpu = cpu + toc(t_cpu);
     TR.cl_truth{k} = tru_all;
+    TR.cl_pos{k} = pos_k; TR.cl_ll{k} = ll_k; TR.cl_taille{k} = tai_k;
     s = vide;
     if ~isempty(trk_all)
         trk_all = trk_all([trk_all.IsConfirmed]);

@@ -1,5 +1,5 @@
 # 01 – CONTEXTE FIGÉ
-Ne change que sur décision d'équipe ou du client. Mis à jour le 03/12/2026.
+Ne change que sur décision d'équipe ou du client. Mis à jour le 08/12/2026 (exigences client Novalta).
 
 Projet 5A D&C ESTACA × Safran (Novalta) 2026-27. Groupe : Frésy, Boulos, Lebrat, Houidi, Payet, Masson.
 Simulateur : Lebrat + binôme Ro-Khepri (GitHub `Ro-Khepri`), depuis le 03/12/2026.
@@ -19,11 +19,18 @@ Fabrication, assemblage matériel, essais réels, planification poussée, contr�
 ## Ordres de grandeur (avant-projet, non figés)
 - Essaim : 3 ou 4 drones voilure fixe, ~50 kg chacun, orbite rayon ~10 m.
 - Charge : 200–300 kg. Câbles : aucune info.
-- Vitesse essaim : ~50 km/h (13,9 m/s) ; possiblement résultat et non donnée (Q16).
+- Vitesse essaim : 50 km/h (13,9 m/s), base des exigences client (08/12).
 - Missions : lutte incendie (cas de référence), transport chantiers. Env. : forêt, montagne, mer (pas d'urbain).
-- Perception : portée courte ~30 m, longue ~100 m, au-delà inutile ; 20–50 Hz ; secteurs directionnels OK (pas de 360° obligatoire).
+- Perception : portée courte ~30 m, longue ~100 m, au-delà inutile ; 20–50 Hz ; secteurs directionnels OK (pas de 360° obligatoire). Remplacé par « Exigences client » ci-dessous.
 - Obstacles dynamiques : uniquement plus lents que l'essaim.
 - Coût, masse, consommation = critères explicites ; fonction de levage réduit le budget perception.
+
+## Exigences client (Novalta, mail retours 02/12 + réponses 08/12)
+Détail et points ouverts : `02` (DÉCISIONS PRISES), `03` (Q25–Q28).
+- Identifier les obstacles (bâtiments, arbres, objets conséquents ; câbles HT déduits des pylônes) et les localiser par rapport à la charge. Obstacles mobiles et fumée : option.
+- Identification ≥ 30 m du volume protégé (arrêt en 4 s depuis 50 km/h) ; volume = cylindre R 10 m, H 15 m, charge au centre.
+- Champ H ±60° autour de l'avant, V +10° / −30° ; fonction complète ≥ 5 Hz, 10 Hz cible.
+- Jour seulement ; 2 types de capteurs max ; système complet < 5 kg.
 
 ## Outils et organisation
 - MATLAB R2026b : Simulink, Control System, Sensor Fusion and Tracking. Pas de compilateur C.

@@ -1,4 +1,4 @@
-# 02 – ÉTAT ACTUEL (03/12/2026)
+# 02 – ÉTAT ACTUEL (16/12/2026)
 Format strict FAIT / EN COURS / À FAIRE / DÉCISIONS PRISES. Télégraphique. Chaque PR met à jour ce fichier.
 Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-Khepri.
 
@@ -26,11 +26,15 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
   - bloc « Schéma des champs » : vues dessus / côté, carte azimut × site (angles morts, enveloppe à 30 et 100 m), montage 3D ; mis à jour en direct à chaque réglage, PNG au lancement ;
   - bloc « Vol 3D animé » : trajectoire rectiligne dans la scène, points vus image par image, 1re détection des câbles, vidéo MP4 (V4 : caméra télé 70 m, Airy 30 m) ;
   - tests : `test_simulink_blocs` 6/6, `tester_blocs(false)` 56/56, `test_cameras` 9/9 ; résultats `comparer_architectures` inchangés.
+- 06/12 : réponse au mail Novalta (retours 02/12) : définition du préavis, 6 questions (référence des 4 s, champ, fréquence, types de capteurs, masse) [RK].
+- 08/12 : réponses Novalta reportées ici (DÉCISIONS PRISES) et dans `03` (Q25–Q28) [RK].
 
+- 09/12 : choix d'architecture sur l'exigence 40 m (`docs/choix_architecture_40m.md`) : base proposée LiDAR Airy + 3 caméras RPi GS 6 mm (2 types, ±67°) ; banc `camera_benchmark` : pylône 48,7 m / 2,26 s, drone 100,3 m / 4,84 s, 12/12 menaces vues ; 0,76 kg / 31 W / 1,95 k€ avec Orin NX (défaut du composeur) [RK].
+- 09/12 : modèle d'identification (`docs/identification.md`) : classe observée par détection caméra selon les pixels sur l'objet (hyp. 20 px pour 0,9, H80–H84), fusion d'identité par groupe et par piste (Bayes), métriques d'identification par menace ; scénario forêt : 8/11 menaces identifiées à ≥ 40 m, 4/11 avec mauvaise classe confirmée (cause : association piste–groupe en forêt dense) ; `test_identification` 5/5 [RK].
 - 14/12 : deck soutenance 3 « algorithmes » (13 slides + notes) : modèles capteurs, sources des formules, Sensor Fusion Toolbox (GNN/JPDA/IMM, réglages vs défauts), vue multi-capteurs (VIO/LIO non simulés, Q24) ; hors repo (`soutenance3/`) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7).
-- Arbitrages client : Q1, Q4, Q7, Q11–Q17.
+- Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30.
 
 ## À FAIRE
 - Interne : répartir les sujets entre Maxime et binôme ; noter le responsable en face de chaque ligne.
@@ -42,7 +46,19 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - P7 : AirSim caméra de profondeur + limite flux caméra.
 - Scénario menace latérale (pour juger R1, V7, couverture côtés).
 - Filtrage sol/végétation (fausses pistes LiDAR en forêt).
-- Alerte vers 7 s ; cas oiseaux (vus tard par toutes les archis légères).
+- Cas oiseaux (vus tard par toutes les archis légères ; option depuis 08/12). Objectif « alerte vers 7 s » remplacé par l'exigence en distance du 08/12.
+- Aligner le simulateur sur les exigences Novalta 08/12 (branche + PR) :
+  - `collision_envelope` : cylindre R 10 m × H 15 m, charge au centre (au lieu de 18 m, −5,4 / +6,2 m) ;
+  - `perception_metrics` + bancs : identification ≥ 30 m du bord du volume (40 m de la charge, Q25) au lieu de 30 m du centre / 2,2 s / cible 7 s ; fréquence chaîne complète ≥ 5 Hz, cible 10 Hz (au lieu de 20 Hz) ;
+  - `sl_bilan` / `SL_VitesseMax` : marge 18 → 10 m, décélération 1,5 → ~3,5 m/s², temps de réaction selon Q28 ; recalculer la vitesse max sûre ;
+  - `sensor_budget` : temps d'alerte compté jusqu'au volume (aujourd'hui portée / vitesse, jusqu'à la charge) ; ajouter IMU + batterie au bilan (plafond 5 kg) ;
+  - schéma des champs : secteur exigé H ±60°, V −30° / +10° (sens Q26), distance 40 m ;
+  - slide « exigences » du PowerPoint.
+- Archi caméra + radar (demande Novalta 08/12) : base C_ARS548 sans thermique + caméra grand angle 120° ; comparer à LiDAR + caméras (V1…) ; état de l'art fusion caméra + radar.
+- Fiches principe : radars (24 / 60 / 77–79 GHz : pourquoi quelle fréquence), LiDAR (solid-state vs rotatif) ; coût, masse, conso par solution.
+- Identification sémantique (bâtiments, arbres, objets conséquents ; pylônes → câbles) : détection d'objets sur image (type YOLO) + distance LiDAR / radar ; images de segmentation AirSim pour entraîner et tester (hors repo). Piste groupe 06/12.
+  - identification : porte de Mahalanobis et classe dans l'association (corriger les 4 mauvaises identités), classification guidée par le LiDAR avec budget par trame, matrice de confusion mesurée sur un vrai classifieur (images AirSim) à la place de l'hyp. 20 px ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
+  - `sensor_budget` : exigences 5/10 Hz et 40 m (aujourd'hui 20 Hz et 30/100 m) ; architecture `V8` (Airy + 3 × GS 6 mm) dans `sensor_architecture`.
 - Confirmer hypothèses sensibles : SER des lignes (radar), « pixels sur cible » (caméras), réflectivités + facteur fumée (LiDAR), prix manquants (E2, DRVEGRD).
 - Ménage repo : README (chemin OneDrive périmé), doublon `docs/plateau_capteurs-1.md`, fichiers .mat/.log versionnés.
 - Renommer configs capteurs A–D (≠ architectures A–D soutenance 1).
@@ -56,7 +72,19 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - Tout reste paramétrable ; options non retenues gardées dans le simulateur.
 - 26/11 : phase 1 = capteurs sur la charge ; drones non simulés ; charge utile hors périmètre.
 - Fusion centralisée, GNN + IMM (JPDA option, GNN + CV repli).
-- Recommandation actuelle (à valider, voir Q17) : base radar = C_ARS548 ; base légère = V1 ; R3 si masse et filtrage végétation acceptables. Remplace « config C ».
+- Recommandation actuelle (à revoir après 08/12 : jour seul, 2 types de capteurs max, C_ARS548 en compte 3 avec la thermique) : base radar = C_ARS548 ; base légère = V1 ; R3 si masse et filtrage végétation acceptables. Remplace « config C ».
 - Intrus plus rapides que l'essaim exclus.
 - 02/12 (Safran) : cas de référence = incendie ; 30 m = bon ordre de grandeur courte portée ; archi cible = radar ~100 m + capteurs ~30 m ; démarrer bas coût ; coût, masse, conso = critères explicites ; caméra événementielle écartée (gardée en option dans le catalogue) ; fonction de levage → budget perception réduit ; calculateur embarquable, Orin NX écarté, pistes Orin Nano, Qualcomm ; pistes capteurs RoboSense Airy, YellowScan.
 - 03/12 : référence simulateur = repo GitHub ; suivi dans `suivi/` du repo ; publication mixte : push direct sur main pour suivi/doc, branche + PR relue pour code, Simulink, classeur, résultats.
+- 06/12 (équipe, mail Novalta) : distance d'identification = distance obstacle – centre de la charge ; préavis = identification (traitements compris) → entrée dans le volume protégé ; latence = 1re mesure → identification.
+- Novalta (mail retours 02/12 + réponses 08/12) :
+  - fonctions : détecter ; identifier et caractériser (obligatoire : bâtiments, arbres, objets conséquents ; option : obstacles mobiles type nuées d'oiseaux, fumée) ; câbles HT déduits des pylônes ; localiser par rapport à la charge ;
+  - jour seulement : nuit et caméra thermique écartées (gardées en option dans le catalogue) ; validation sur scénarios de jour en zones peu peuplées : rural, forêt, chantier ;
+  - 2 types de capteurs max ; plusieurs capteurs d'un même type autorisés ; caméra stéréo = 1 type (hyp. : le type caméra) ;
+  - vitesse 50 km/h ; arrêt en 4 s (≈ 3,5 m/s², ≈ 28 m : leurs 27,5 m) ;
+  - volume protégé : cylindre R 10 m, H 15 m, charge au centre (remplace l'hyp. 18 m ; Q27) ;
+  - identification ≥ 30 m (= 40 m de la charge si comptés depuis le bord ; Novalta écrit 35 m : Q25) ;
+  - champ : H ±60° autour de l'avant ; V +10° / −30° (sens : Q26) ; au-delà de ~50 m, axe de vol nécessaire, couverture large facultative ;
+  - fréquence de la fonction complète (capteurs, traitement, filtrage) par obstacle suivi : 5 Hz min, 10 Hz cible ;
+  - masse du système complet (capteurs, IMU, batteries, calculateurs) < 5 kg ;
+  - livrables : principe de chaque type de capteur retenu, coût / masse / conso de chaque solution ; étudier aussi caméra + radar.

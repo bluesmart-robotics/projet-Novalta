@@ -1,5 +1,5 @@
 function R = run_perception_scenario(cfg)
-%RUN_PERCEPTION_SCENARIO  Plateau (trajectoire imposée) + capteurs + suivi + risque + métriques.
+%RUN_PERCEPTION_SCENARIO  Plateau (trajectoire imposée) + capteurs + identification + suivi + risque + métriques.
 %
 %   R = run_perception_scenario(cfg)    champs de cfg (valeurs par défaut entre parenthèses) :
 %     name ('S'), env ('foret'), world_opt ({} : 'smoke', 0.6, 'night', 1...),
@@ -10,7 +10,8 @@ function R = run_perception_scenario(cfg)
 %     plateau en option), filter ('cv' | 'imm'), assoc ('gnn' | 'jpda'),
 %     mode ('central' | 'decentral'), seed (7), figures (true),
 %     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre)
-%   R : PF (plateau), nav (pose estimée), world, S, D (détections), TR (pistes), M (métriques), figs
+%   R : PF (plateau), nav (pose estimée), world, S, D (détections, avec classe si caméra), TR (pistes),
+%       TI (identité par piste), M (métriques), I (identification des menaces), figs
 %   Les capteurs sont sur le plateau (la charge) ; la dynamique des drones n'est pas simulée.
 def = struct('name', 'S', 'env', 'foret', 'world_opt', {{}}, 'objects', [], ...
     'center', [0; 0], 'h', 60, 'V', 50/3.6, 'cap', 0, 'T', 30, 'nav', 1, 'arch', 'C', 'lidar360', 0, ...
@@ -39,6 +40,9 @@ else
     D = cfg.D;
 end
 if cfg.verbose, fprintf('[%s] architecture %s : %d détections\n', cfg.name, S.arch.name, numel(D.t)); end
+% 3b. Identification : classe observée de chaque détection caméra (modèle identifier_detections)
+P_id = identification_params();
+D = identifier_detections(D, S, P_id, cfg.seed);
 % 4. Suivi (sol et canopée sous la tranche de vol écartés, 250 m autour du plateau)
 env = collision_envelope(PF);
 o = struct('filter', cfg.filter, 'assoc', cfg.assoc, 'mode', cfg.mode, 'z_min', env.z_bas - 3, 'r_max', 250, ...
@@ -46,11 +50,15 @@ o = struct('filter', cfg.filter, 'assoc', cfg.assoc, 'mode', cfg.mode, 'z_min', 
 if ~isempty(cfg.window), o.t0 = cfg.window(1); o.t1 = cfg.window(2); end   % suivi sur une fenêtre
 tic; TR = run_tracker(D, o);
 if cfg.verbose, fprintf('[%s] suivi (%s/%s/%s) en %.1f s, %.0f groupes / pas en moyenne\n', cfg.name, cfg.filter, cfg.assoc, cfg.mode, toc, mean(TR.n_clusters)); end
+% 4b. Fusion d'identité par piste (identifier_pistes) puis identification des menaces
+TI = identifier_pistes(TR, P_id);
 % 5. Métriques
 M = perception_metrics(D, TR, PF, world, cfg.verbose, sprintf('%s - architecture %s', cfg.name, S.arch.name));
+I = identification_metrics(M, TI, world, PF, P_id, cfg.verbose);
 M.nav_rms_pos = NaN; M.nav_rms_yaw = NaN;
 if ~isempty(nav), M.nav_rms_pos = nav.rms_pos; M.nav_rms_yaw = nav.rms_yaw; end
-R = struct('cfg', cfg, 'PF', PF, 'nav', nav, 'world', world, 'S', S, 'D', D, 'TR', TR, 'M', M, 'figs', {{}});
+R = struct('cfg', cfg, 'PF', PF, 'nav', nav, 'world', world, 'S', S, 'D', D, 'TR', TR, 'TI', TI, ...
+    'M', M, 'I', I, 'figs', {{}});
 if cfg.figures
     R.figs = plot_perception_scenario(R);
 end
