@@ -3,6 +3,9 @@ function world = init_world(env, varargin)
 %
 %   world = init_world()                       zone de dépose (S1) : terrain doux + boîtes
 %   world = init_world('foret')                forêt (incendie) : arbres, ligne HT, mât, panache
+%   world = init_world('foret_chantier')       scénario unique Novalta (16/12) : même forêt et même
+%                                              ligne HT, sans panache, puis chantier dans la
+%                                              clairière (x ≈ 700 m) : grues, bâtiment, engins
 %   world = init_world('montagne')             relief marqué, ligne HT dans la vallée, mât au sommet
 %   world = init_world('mer')                  mer plate : navire lent, éolienne en mer
 %   world = init_world(env, 'smoke', 0.6, 'night', 1, 'seed', 3, 'trees', 200)
@@ -42,7 +45,7 @@ switch world.env
                        -13,  -12,    7,    8,   0,  12;     % arbre / poteau
                        3.4,  3.8, -0.2,  0.2,   0,  10;     % poteau près de la charge (ToF)
                         -6,   -4,   -3,   -1,   0, 1.5];    % caisse au sol
-    case 'foret'
+    case {'foret', 'foret_chantier'}
         world.hills = [ 200,   250,  30,  150;
                         500,  -300,  40,  200;
                        -100,  -200,  20,  120];
@@ -61,6 +64,10 @@ switch world.env
             'p', [300; 60; terrain_height(300, 60, world) + 2], 'p2', [4; 1.5; 2], ...
             'motion', 'cv', 'v', [0; -3; 0]);
         world.smoke_zones = [560, 30, 70, 0.8, 150];          % panache de l'incendie
+        if strcmp(world.env, 'foret_chantier')
+            world.smoke_zones = zeros(0, 5);                   % fumée hors étude (Novalta 16/12)
+            obj = [obj, chantier_(700, world)];
+        end
     case 'montagne'
         world.hills = [ 150,   250, 160, 140;                  % crête au Nord du couloir
                         150,  -260, 140, 140;                  % crête au Sud : vallée le long de y = 0
@@ -86,7 +93,7 @@ switch world.env
             'p', [200; -80; 10], 'r', 0.5, 'h', 25, 'motion', 'cv', 'v', [0; 4; 0]);
     otherwise
         rng(rng_old);
-        error('init_world:env', 'Environnement inconnu : %s (depose, foret, montagne, mer)', env);
+        error('init_world:env', 'Environnement inconnu : %s (depose, foret, foret_chantier, montagne, mer)', env);
 end
 rng(rng_old);
 world.objects = [obj{:}];
@@ -98,6 +105,23 @@ world = prepare_world_arrays(world);
 end
 
 % -----------------------------------------------------------------------------------
+function obj = chantier_(xc, world)
+% Chantier dans la clairière centrée en (xc, 0) (hyp. de géométrie) : une grue à tour sur la route
+% (mât de 60 m, flèche de 40 m orientée Nord-Sud à 52 m du sol, hors trajet après la flèche), une
+% seconde grue à l'écart, un bâtiment en construction et deux engins. Pas de classe « bâtiment » au
+% catalogue : le bâtiment et les engins sont de classe « véhicule » (objet conséquent).
+obj = {};
+z = @(x, y) terrain_height(x, y, world);
+obj{end+1} = make_obstacle('grue_1_mat', 'pylone_mat', 'cyl', 'p', [xc - 5; 4; z(xc - 5, 4)], 'r', 1.0, 'h', 60);
+obj{end+1} = make_obstacle('grue_1_fleche', 'pylone_mat', 'seg', 'p', [xc - 5; 4; z(xc - 5, 4) + 52], ...
+    'p2', [xc - 5; 44; z(xc - 5, 4) + 52], 'r', 0.8);
+obj{end+1} = make_obstacle('grue_2_mat', 'pylone_mat', 'cyl', 'p', [xc + 25; -28; z(xc + 25, -28)], 'r', 1.0, 'h', 55);
+obj{end+1} = make_obstacle('batiment', 'vehicule', 'box', 'p', [xc + 15; 18; z(xc + 15, 18) + 9], 'p2', [10; 6; 9]);
+obj{end+1} = make_obstacle('pelleteuse', 'vehicule', 'box', 'p', [xc - 15; -12; z(xc - 15, -12) + 1.8], 'p2', [4; 1.5; 1.8]);
+obj{end+1} = make_obstacle('camion_toupie', 'vehicule', 'box', 'p', [xc + 30; 10; z(xc + 30, 10) + 1.8], ...
+    'p2', [4; 1.3; 1.8], 'motion', 'cv', 'v', [0; -2; 0]);
+end
+
 function obj = ligne_HT(x, ys, world, h_cond)
 % Ligne haute tension orientée Nord-Sud en x : pylônes en ys et 3 conducteurs par portée.
 % h_cond : hauteur des conducteurs au-dessus du sol aux pylônes [m] (flèche négligée).

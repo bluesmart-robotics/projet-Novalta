@@ -5,21 +5,23 @@ function B = sl_bilan(A, opt)
 %   B = sl_bilan(A)          A : sl_architecture (bloc Simulink) ou sensor_architecture
 %   B = sl_bilan(A, opt)     options (valeurs par défaut) :
 %     calculateur ('auto')   'auto' | 'cpu_orin_nano' | 'cpu_orin_nx' | 'cpu_agx_orin' | 'aucun'
-%                            auto (hyp.) : Orin Nano jusqu'à 1,5 Mpts/s de LiDAR et 1 caméra,
-%                            Orin NX jusqu'à 6 Mpts/s, AGX Orin au-delà
+%                            auto : choisir_calculateur (hyp., Orin NX écarté : Orin Nano jusqu'à
+%                            1,5 Mpts/s de LiDAR et 4 caméras, AGX Orin au-delà, signalé) ;
+%                            'auto_historique' : ancienne règle (Nano / NX / AGX)
 %     frais (0,20)           fixations, câbles, conversion d'énergie (comme sensor_budget)
-%     f_min (10 Hz)          rafraîchissement exigé dans l'axe ; deux capteurs identiques qui
-%                            voient l'axe s'additionnent (empilés, en opposition de phase)
-%     t_reaction (1 s)       détection, décision et début du freinage
-%     decel (1,5 m/s²)       décélération de l'essaim avec la charge
-%     marge (18 m)           rayon de l'enveloppe à protéger autour de la charge
+%   Valeurs par défaut : exigences Novalta 08/12 (exigences) ; anciennes valeurs entre crochets.
+%     f_min (5 Hz) [10]      rafraîchissement exigé ; deux capteurs identiques qui voient la même
+%                            direction s'additionnent (empilés, en opposition de phase)
+%     t_reaction (0,2 s) [1] latence de traitement + délai avant freinage (E.latence + E.t_reaction, Q28)
+%     decel (3,47 m/s²) [1,5] décélération de l'essaim (arrêt en 4 s depuis 50 km/h)
+%     marge (10 m) [18]      rayon du volume à protéger autour de la charge
 %     classes                classes prises pour la vitesse max (terrain / arbre, pylône / mât,
 %                            ligne, drone ; l'oiseau et le véhicule sont affichés à part)
 %     couverture ('enveloppe')  'enveloppe' : la portée d'une classe ne compte que si, à cette
 %                            distance, toute la section de l'enveloppe est vue (voir ci-dessous) ;
 %                            'axe' : ancien calcul, la portée des capteurs qui voient l'axe de vol
-%     dz_haut (6,2 m), dz_bas (-5,4 m)  haut et bas de l'enveloppe autour du centre du plateau
-%                            (collision_envelope) ; sa demi-largeur est la marge
+%     dz_haut (7,5 m) [6,2], dz_bas (-7,5 m) [-5,4]  haut et bas du volume autour du centre du
+%                            plateau (collision_envelope) ; sa demi-largeur est la marge
 %
 %   Vitesse max sûre pour une classe : la plus grande vitesse v telle que l'essaim s'arrête avant
 %   que l'obstacle n'entre dans l'enveloppe, soit  d_détection >= marge + v t_reaction + v²/(2 decel).
@@ -39,9 +41,10 @@ function B = sl_bilan(A, opt)
 %   B.horizon : part de l'horizon vue par au moins un capteur ; B.dessous : voit sous la charge
 
 if nargin < 2, opt = struct(); end
-def = struct('calculateur', 'auto', 'frais', 0.20, 'f_min', 10, 't_reaction', 1.0, ...
-    'decel', 1.5, 'marge', 18, 'classes', {{'terrain_arbre', 'pylone_mat', 'ligne', 'drone'}}, ...
-    'couverture', 'enveloppe', 'dz_haut', 6.2, 'dz_bas', -5.4);
+E = exigences();
+def = struct('calculateur', 'auto', 'frais', 0.20, 'f_min', E.f_min, 't_reaction', E.latence + E.t_reaction, ...
+    'decel', E.decel, 'marge', E.R_vol, 'classes', {{'terrain_arbre', 'pylone_mat', 'ligne', 'drone'}}, ...
+    'couverture', 'enveloppe', 'dz_haut', E.H_vol/2, 'dz_bas', -E.H_vol/2);
 opt = completer(opt, def);
 C = sensor_catalog();
 n = numel(A.mounts);
@@ -98,15 +101,12 @@ B.horizon = mean(vu);
 
 % Calculateur et plateau
 cle = opt.calculateur;
+B.hors_nano = false;
 if strcmpi(cle, 'auto')
-    P = sum(B.pps);
-    if P <= 1.5e6 && nnz(B.camera) <= 1
-        cle = 'cpu_orin_nano';
-    elseif P <= 6e6
-        cle = 'cpu_orin_nx';
-    else
-        cle = 'cpu_agx_orin';
-    end
+    [cle, info] = choisir_calculateur(A, 'nano');
+    B.hors_nano = info.hors_nano;
+elseif strcmpi(cle, 'auto_historique')
+    cle = choisir_calculateur(A, 'historique');
 end
 if strcmpi(cle, 'aucun')
     cpu = struct('ref', 'aucun', 'mass', 0, 'power', 0, 'price_eur', 0);

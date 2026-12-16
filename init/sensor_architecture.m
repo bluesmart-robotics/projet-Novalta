@@ -1,4 +1,4 @@
-function A = sensor_architecture(nom)
+function A = sensor_architecture(nom, regle_calculateur)
 %SENSOR_ARCHITECTURE  Architectures capteurs candidates, montées sur le PLATEAU (la charge).
 %
 %   A = sensor_architecture('A' | 'B' | 'C' | 'D')     candidates (3 capteurs + calculateur)
@@ -31,9 +31,9 @@ function A = sensor_architecture(nom)
 %         docs\cameras_reelles.md)
 %   A = sensor_architecture('CAM_RPI_GS16')     une caméra du tableau seule (+ Orin Nano)
 %   A = sensor_architecture('TELEM_TF03_180')   un télémètre du tableau seul (+ Orin Nano)
-%   A = sensor_architecture('V1' | ... | 'V7')  architectures légères autour du LiDAR Airy (dôme
-%       pour le proche) et d'un capteur de vision pour voir loin devant (retour Safran : solution
-%       légère, sobre, quitte à ralentir) :
+%   A = sensor_architecture('V1' | ... | 'V8_AXE')  architectures légères autour du LiDAR Airy
+%       (dôme tourné vers l'avant, 30° sous l'horizon : ±90° à l'horizon, pas 360°) et de caméras
+%       (retour Safran : solution légère, sobre, quitte à ralentir) :
 %         V1 : Airy + caméra télé global shutter Raspberry Pi (16 mm)
 %         V2 : Airy + caméra industrielle Blackfly S (25 mm)
 %         V3 : Airy + stéréo longue base maison (2 caméras GS 16 mm, base 50 cm)
@@ -41,8 +41,14 @@ function A = sensor_architecture(nom)
 %         V5 : Airy + Hadron 640R (visible 64 Mpx + thermique, jour / nuit)
 %         V6 : Airy + caméra télé GS 16 mm + caméra événementielle GenX320
 %         V7 : Airy + caméra télé GS 16 mm + stéréo grand angle ZED X 4 mm (menaces latérales)
+%         V8 : Airy + 3 caméras RPi GS 6 mm (45°) à 0° / +45° / -45°, site -10° : identification
+%              sur H ±67° (base proposée 09/12, docs\choix_architecture_40m.md)
+%         V8_AXE : V8 + caméra télé GS 16 mm dans l'axe (au-delà de ~50 m)
 %       Compositions libres : 'LIDAR_AIRY+cam_rpi_gs16+telem_tf03_180', 'V1+cam_boson640_18'...
 %   A.name, A.label, A.mounts (struct : sensor, yaw, pitch, r), A.computer
+%   Calculateur : choisir_calculateur(A, regle_calculateur) ; regle_calculateur 'nano' (défaut
+%   depuis 16/12 : Orin NX écarté) | 'historique' (choix d'origine de chaque architecture,
+%   gardé dans A.computer_ancien).
 %
 %   Depuis le 26/11/2026, les capteurs sont sur le plateau fixe qui porte l'équipement (la
 %   charge), et non plus sur les drones. Montage dans le repère « plateau » FLU : x vers
@@ -55,6 +61,16 @@ function A = sensor_architecture(nom)
 %   ne sont vus que par les variantes à 4e capteur (C4_EXT, C4_2R) ou le LiDAR 360° en option.
 %   Pour une architecture sur mesure : copier un cas et changer les noms de capteurs
 %   (voir sensor_catalog) ; seul ce fichier est à modifier.
+if nargin < 2 || isempty(regle_calculateur), regle_calculateur = 'nano'; end
+A = archi_(nom);
+A.computer_ancien = A.computer;
+if ~strcmpi(regle_calculateur, 'historique')
+    A.computer = choisir_calculateur(A, regle_calculateur);
+end
+end
+
+% -----------------------------------------------------------------------------------
+function A = archi_(nom)
 switch upper(nom)
     case 'A'
         A.label = 'A - Vision bas coût : stéréo + thermique + radar 60 GHz';
@@ -156,8 +172,8 @@ switch upper(nom)
             'r', {[0.6; 0; -0.1], [0.5; 0; 0.15], [0.6; 0; 0], [0.6; 0; -0.05]});
         A.computer = 'cpu_orin_nx';
     % ----- Architectures légères avec caméras réelles (docs\cameras_reelles.md) : l'Airy (dôme
-    % sous la charge) voit le proche dans toutes les directions, le capteur de vision voit loin
-    % devant ; montages par défaut du catalogue (caméra télé : axe sur l'horizon)
+    % sous la charge, tourné vers l'avant) voit le proche sur ±90° à l'horizon (pas 360°), le
+    % capteur de vision voit loin devant ; montages par défaut du catalogue (télé : axe sur l'horizon)
     case 'V1'
         A = legere_({'lidar_rs_airy', 'cam_rpi_gs16'}, 'cpu_orin_nano', ...
             'V1 - Léger : Airy + caméra télé global shutter (RPi GS 16 mm)');
@@ -184,6 +200,16 @@ switch upper(nom)
         A = legere_({'lidar_rs_airy', 'cam_rpi_gs16', 'cam_zedx_4mm'}, 'cpu_orin_nx', ...
             'V7 - Léger + flancs : Airy + RPi GS 16 mm + stéréo ZED X 4 mm (80°)');
         A.mounts(3).r = [0.6; 0; -0.08];
+    case 'V8'
+        % identification sur le champ exigé (H ±60°) : 3 caméras 45° qui se recouvrent de 0°
+        % (±67° au total), ~21 px sur un arbre de 0,5 m à 44 m (hyp. 20 px pour classer)
+        A = legere_({'lidar_rs_airy'}, 'cpu_orin_nano', ...
+            'V8 - Identification ±67° : Airy + 3 x RPi GS 6 mm (0°, ±45°)');
+        A = trois_gs6_(A);
+    case 'V8_AXE'
+        A = legere_({'lidar_rs_airy', 'cam_rpi_gs16'}, 'cpu_orin_nano', ...
+            'V8_AXE - V8 + télé dans l''axe : Airy + 3 x RPi GS 6 mm + RPi GS 16 mm');
+        A = trois_gs6_(A);
     otherwise
         A = architecture_composee(nom);
         return
@@ -220,7 +246,7 @@ if isscalar(parts) && (startsWith(upper(nom), 'LIDAR_') || startsWith(upper(nom)
 end
 if isscalar(parts) && startsWith(upper(nom), 'C_') && isfield(C, ['radar_' lower(nom(3:end))])
     capteur = ['radar_' lower(nom(3:end))];                         % 'C_ARS548'
-    A = sensor_architecture('C');
+    A = archi_('C');
     A.mounts(1).sensor = capteur;
     A.label = sprintf('%s : C avec radar %s + caméra télé + thermique', upper(nom), C.(capteur).ref);
     A.name = upper(nom);
@@ -228,10 +254,10 @@ if isscalar(parts) && startsWith(upper(nom), 'C_') && isfield(C, ['radar_' lower
 end
 if numel(parts) < 2
     error('sensor_architecture:nom', ['Architecture inconnue : %s (A, B, C, D, C_LARGE, C4_EXT, C4_2R, ' ...
-        'L1 à L4, R1 à R4, V1 à V7, LIDAR_<ID>, RADAR_<ID>, CAM_<ID>, TELEM_<ID>, C_<ID radar>, ou ' ...
+        'L1 à L4, R1 à R4, V1 à V8, V8_AXE, LIDAR_<ID>, RADAR_<ID>, CAM_<ID>, TELEM_<ID>, C_<ID radar>, ou ' ...
         '<ARCH>+<capteur>[@lacet[@site]])'], nom);
 end
-A = sensor_architecture(parts{1});
+A = archi_(parts{1});
 for k = 2:numel(parts)
     [capteur, m] = montage_compose(C, parts{k}, nom);
     A.mounts(end+1) = m;
@@ -271,6 +297,16 @@ end
 function verifie(C, capteur, nom)
 if ~isfield(C, capteur) || ~isfield(C.(capteur), 'rate')
     error('sensor_architecture:capteur', 'Capteur inconnu dans « %s » : %s (voir sensor_catalog)', nom, capteur);
+end
+end
+
+function A = trois_gs6_(A)
+% ajoute 3 caméras RPi GS 6 mm à 0°, +45° et -45° de lacet, site -10°, au bord du plateau
+for yaw = [0 45 -45]
+    m = montage(sensor_catalog(), 'cam_rpi_gs6');
+    m.yaw = deg2rad(yaw); m.pitch = deg2rad(-10);
+    m.r = [0.5*cosd(yaw); 0.5*sind(yaw); 0];
+    A.mounts(end+1) = m;
 end
 end
 

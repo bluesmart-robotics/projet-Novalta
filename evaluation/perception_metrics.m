@@ -5,8 +5,11 @@ function M = perception_metrics(D, TR, PF, world, afficher, nom)
 %   Pour chaque obstacle MENAÇANT (qui entre réellement dans l'enveloppe du plateau) :
 %     première détection (instant, distance au centre), première piste confirmée, première
 %     alerte (niveau >= 1, TTC <= 7,2 s ; aussi niveau >= 2, TTC <= 4 s) et temps d'alerte avant l'entrée dans l'enveloppe, fréquence de
-%     mise à jour effective ; exigences : distance >= 30 m (cible 100 m), >= 20 Hz,
-%     temps d'alerte >= 2,2 s (cible 7 s).
+%     mise à jour effective. Exigences Novalta 08/12 (exigences) : 1re piste à >= E.d_id = 40 m
+%     du centre (30 m du bord du volume), fréquence >= 5 Hz (cible 10 Hz), préavis (1re piste ->
+%     entrée dans le volume) >= E.t_preavis ≈ 2,2 s. Anciennes exigences (30 m / 100 m / 20 Hz /
+%     2,2 s / 7 s) gardées dans les champs ok_dist30, ok_dist100, ok_freq, ok_alerte, ok_alerte7.
+%     L'identification (classe) est évaluée à part : identification_metrics.
 %   Fausses alertes : pistes en alerte (niveau >= 2) sans obstacle menaçant associé.
 %   Suivi des obstacles mobiles : RMS position / vitesse, erreur de prédiction à 1 s et 3 s.
 if nargin < 5, afficher = true; end
@@ -15,6 +18,7 @@ env = collision_envelope(PF);
 O = world.objects; nO = numel(O);
 t = TR.t; K = numel(t); dt = TR.opt.dt;
 V_essaim = norm(PF.vel);
+E = exigences();
 
 % --- Vérité : temps avant entrée dans l'enveloppe pour chaque objet
 t_entree = inf(nO, 1); d_centre = nan(nO, K);
@@ -85,7 +89,8 @@ end
 % --- Par menace
 M.menaces = struct('id', {}, 'name', {}, 'class', {}, 't_entree', {}, 't_det', {}, 'd_det', {}, ...
     't_trk', {}, 'd_trk', {}, 't_alerte', {}, 'd_alerte', {}, 'temps_alerte', {}, 'temps_alerte2', {}, 'freq', {}, ...
-    'ok_dist30', {}, 'ok_dist100', {}, 'ok_freq', {}, 'ok_alerte', {}, 'ok_alerte7', {});
+    'ok_dist30', {}, 'ok_dist100', {}, 'ok_freq', {}, 'ok_alerte', {}, 'ok_alerte7', {}, ...
+    'preavis', {}, 'ok_d40', {}, 'ok_f5', {}, 'ok_f10', {}, 'ok_preavis', {});
 for j = menaces(:).'
     td = min([D.t(D.truth == j); Inf]);
     dd = interp_d(d_centre(j, :), t, td);
@@ -102,7 +107,9 @@ for j = menaces(:).'
         't_det', td, 'd_det', dd, 't_trk', tt_, 'd_trk', interp_d(d_centre(j, :), t, tt_), ...
         't_alerte', ta, 'd_alerte', interp_d(d_centre(j, :), t, ta), 'temps_alerte', t_entree(j) - ta, 'temps_alerte2', t_entree(j) - ta2, ...
         'freq', fr, 'ok_dist30', dd >= 30, 'ok_dist100', dd >= 100, 'ok_freq', fr >= 20, ...
-        'ok_alerte', t_entree(j) - ta >= 30/max(V_essaim, 1), 'ok_alerte7', t_entree(j) - ta >= 100/max(V_essaim, 1));
+        'ok_alerte', t_entree(j) - ta >= 30/max(V_essaim, 1), 'ok_alerte7', t_entree(j) - ta >= 100/max(V_essaim, 1), ...
+        'preavis', t_entree(j) - tt_, 'ok_d40', interp_d(d_centre(j, :), t, tt_) >= E.d_id, 'ok_f5', fr >= E.f_min, ...
+        'ok_f10', fr >= E.f_cible, 'ok_preavis', t_entree(j) - tt_ >= E.t_preavis);
     M.menaces(end+1) = m;
 end
 M.fausses_alertes_s = fa_pas*dt;                     % durée cumulée d'alertes injustifiées [s]
@@ -135,12 +142,12 @@ if afficher
     fprintf('\n===== Perception %s =====\n', nom);
     fprintf('%d détections (%d fausses), jusqu''à %d pistes confirmées simultanées\n', ...
         M.n_det, M.n_fa_det, M.n_pistes_max);
-    fprintf('%-18s %-13s %8s %9s %9s %9s %9s %7s %8s | 30m 100m 20Hz 2,2s 7s\n', 'menace', 'classe', ...
-        'entrée', 'dist dét', 'dist pis', 'dist alr', 't alerte', 't niv2', 'fréq');
+    fprintf('%-18s %-13s %8s %9s %9s %9s %9s %7s %8s | %2.0fm %3.0fHz %3.0fHz préavis %.1fs\n', 'menace', 'classe', ...
+        'entrée', 'dist dét', 'dist pis', 'préavis', 't alerte', 't niv2', 'fréq', E.d_id, E.f_min, E.f_cible, E.t_preavis);
     for m = M.menaces
-        fprintf('%-18s %-13s %6.1f s %7.0f m %7.0f m %7.0f m %7.1f s %5.1f s %5.0f Hz | %3s %4s %4s %4s %3s\n', ...
-            m.name, m.class, m.t_entree, m.d_det, m.d_trk, m.d_alerte, m.temps_alerte, m.temps_alerte2, m.freq, ...
-            oui(m.ok_dist30), oui(m.ok_dist100), oui(m.ok_freq), oui(m.ok_alerte), oui(m.ok_alerte7));
+        fprintf('%-18s %-13s %6.1f s %7.0f m %7.0f m %7.1f s %7.1f s %5.1f s %5.0f Hz | %3s %5s %5s %7s\n', ...
+            m.name, m.class, m.t_entree, m.d_det, m.d_trk, m.preavis, m.temps_alerte, m.temps_alerte2, m.freq, ...
+            oui(m.ok_d40), oui(m.ok_f5), oui(m.ok_f10), oui(m.ok_preavis));
     end
     fprintf('Fausses alertes : %d pistes (%.1f / min), %.1f s cumulées\n', M.fausses_alertes_pistes, ...
         M.fausses_alertes_par_min, M.fausses_alertes_s);

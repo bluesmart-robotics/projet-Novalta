@@ -56,10 +56,10 @@ Le bloc **Schéma des champs** est déjà dans le banc et les exemples ; sinon, 
 - Tant qu'il est ouvert, il **se met à jour tout seul** quand on clique sur Appliquer ou OK dans un capteur, ou quand on change un modèle ou une direction.
 - Il s'affiche aussi au lancement de la simulation, et il est alors enregistré en PNG.
 - Il contient :
-  - la vue de dessus (avant en haut) et la vue de côté (avant à droite) : secteurs vus par chaque capteur, avec les angles des bords ; le rayon est la portée sur une ligne électrique (échelle en racine) ; cercles de 30 m (exigence) et de 100 m (cible) ;
-  - la carte de toutes les directions (azimut × site) : champ de chaque capteur ; angles morts en gris ; section de l'enveloppe (±18 m × -5,4 à +6,2 m) vue à 30 m et à 100 m ;
+  - la vue de dessus (avant en haut) et la vue de côté (avant à droite) : secteurs vus par chaque capteur, avec les angles des bords ; le rayon est la portée sur une ligne électrique (échelle en racine) ; cercles de 40 m (exigence Novalta 08/12 : identification à 30 m du bord du volume) et de 100 m (information) ;
+  - la carte de toutes les directions (azimut × site) : champ de chaque capteur ; angles morts en gris ; champ exigé (H ±60°, V −30° / +10°) ; section du volume protégé (±10 m × −7,5 à +7,5 m) vue à 40 m et à 100 m ;
   - le montage sur le plateau en 3D : positions et cônes de 40 cm ;
-  - la liste des réglages ; la part de la sphère et de l'horizon vue ; le dessous ; la part de l'enveloppe vue à 30 m et à 100 m par des capteurs qui portent jusque-là.
+  - la liste des réglages ; la part de la sphère et de l'horizon vue ; le dessous ; la part du champ exigé vue ; la part du volume protégé vue à 40 m et à 100 m par des capteurs qui portent jusque-là.
 
 ## Changer de capteur, en mettre plusieurs
 
@@ -114,14 +114,14 @@ Le plus simple est de partir du banc ou d'un exemple et de l'enregistrer sous un
 **Bilan du plateau** (`sl_bilan`)
 - Total : capteurs + calculateur + 20 % pour les fixations, câbles et conversion d'énergie (même règle que `sensor_budget`).
 - Choix automatique du calculateur (hypothèse) :
-  - Orin Nano jusqu'à 1,5 million de points LiDAR par seconde et une caméra (thermique, événementielle et ToF comptent comme des caméras ; un télémètre non) ;
-  - Orin NX jusqu'à 6 millions de points par seconde ;
-  - AGX Orin au-delà.
+  - depuis le 16/12 (`init/choisir_calculateur.m`, Orin NX écarté) : Orin Nano jusqu'à 1,5 million de points LiDAR par seconde et 4 caméras (thermique, événementielle et ToF comptent comme des caméras ; un télémètre non) ; AGX Orin au-delà, signalé (Q20) ;
+  - ancienne règle (`'auto_historique'`) : Orin Nano jusqu'à 1,5 Mpts/s et 1 caméra, Orin NX jusqu'à 6 Mpts/s, AGX Orin au-delà.
 
 **Vitesse max sûre** (`sl_bilan`)
 - C'est la plus grande vitesse v telle que `portée >= marge + v × réaction + v² / (2 × décélération)`.
-- Paramètres par défaut : marge de 18 m (enveloppe), réaction de 1 s, décélération de 1,5 m/s².
-- **Portée utile** d'une classe (depuis le 03/12/2026) : la plus grande distance d à laquelle toute la section de l'enveloppe (±18 m en largeur, de -5,4 à +6,2 m en hauteur) est vue par des capteurs qui portent à d et dont les cadences cumulées atteignent 10 Hz. Pour la ligne, seule la hauteur compte (un fil qui croise la route traverse le champ). Un capteur étroit (télé, télémètre) ne compte donc que là où il couvre l'enveloppe ; deux capteurs côte à côte se complètent ; deux capteurs empilés additionnent leur cadence. Pour les LiDAR, radars et caméras grand angle, le résultat est le même qu'avant (calcul « dans l'axe », toujours disponible : `sl_bilan(A, struct('couverture', 'axe'))`).
+- Paramètres par défaut depuis le 16/12 (`init/exigences.m`, Novalta 08/12) : volume de 10 m de rayon (±7,5 m en hauteur), latence de 0,2 s (hyp., Q28), décélération de 3,47 m/s² (arrêt en 4 s depuis 50 km/h), 5 Hz. Anciennes valeurs : marge 18 m, réaction 1 s, 1,5 m/s², 10 Hz.
+- **Blocs déjà posés** dans `perception_charge_lib.slx` et les exemples : ils peuvent garder les anciennes valeurs enregistrées (18 m, 1 s, 1,5 m/s², 10 Hz). Les régler à la main ou reconstruire la bibliothèque (`construire_bibliotheque`), après avoir prévenu l'autre membre (fichier binaire).
+- **Portée utile** d'une classe (depuis le 03/12/2026) : la plus grande distance d à laquelle toute la section du volume protégé (±10 m en largeur, de −7,5 à +7,5 m en hauteur ; avant le 16/12 : ±18 m, −5,4 à +6,2 m) est vue par des capteurs qui portent à d et dont les cadences cumulées atteignent la fréquence exigée (5 Hz depuis le 16/12). Pour la ligne, seule la hauteur compte (un fil qui croise la route traverse le champ). Un capteur étroit (télé, télémètre) ne compte donc que là où il couvre l'enveloppe ; deux capteurs côte à côte se complètent ; deux capteurs empilés additionnent leur cadence. Pour les LiDAR, radars et caméras grand angle, le résultat est le même qu'avant (calcul « dans l'axe », toujours disponible : `sl_bilan(A, struct('couverture', 'axe'))`).
 - La portée par classe d'obstacle est celle du catalogue (modèle objet).
 - On garde la classe la plus limitante parmi terrain / arbre, pylône / mât, ligne et drone.
 

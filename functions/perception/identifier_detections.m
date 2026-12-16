@@ -15,8 +15,10 @@ function D = identifier_detections(D, S, P, seed)
 %     npx    pixels sur la taille caractéristique (mesure du capteur)
 %     ll     log-vraisemblance par classe, 1 x K : log P(étiquette | classe). 0 = uniforme = aucune info
 %     taille taille estimée de l'objet [m] = npx x distance x IFOV (caractérisation)
+%     q      probabilité que l'étiquette soit la bonne (sert de matrice de confusion au pisteur :
+%            run_tracker, fusion de classe de la Sensor Fusion and Tracking Toolbox)
 K = P.K; n = numel(D.t);
-D.lab = zeros(n, 1); D.npx = zeros(n, 1); D.ll = zeros(n, K); D.taille = zeros(n, 1);
+D.lab = zeros(n, 1); D.npx = zeros(n, 1); D.ll = zeros(n, K); D.taille = zeros(n, 1); D.q = zeros(n, 1);
 rs = RandStream('mt19937ar', 'Seed', seed + 4242);
 for s = unique(D.src).'
     if s < 1 || s > numel(S.arch.mounts), continue, end      % LiDAR 360 : pas de classe
@@ -37,7 +39,7 @@ for s = unique(D.src).'
     % log-vraisemblance de chaque classe pour cette étiquette
     Lk = repmat(log((1 - q) / (K - 1)), 1, K);
     Lk(sub2ind([m K], (1:m).', lab)) = log(q);
-    D.lab(sel) = lab; D.npx(sel) = npx; D.ll(sel, :) = Lk;
+    D.lab(sel) = lab; D.npx(sel) = npx; D.ll(sel, :) = Lk; D.q(sel) = q;
     D.taille(sel) = npx .* D.range(sel) * c.ifov;
 end
 end

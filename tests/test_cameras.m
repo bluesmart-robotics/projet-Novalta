@@ -100,7 +100,14 @@ tc.verifyEqual({A.mounts.sensor}, {'telem_tf03_180'});
 B = sensor_budget('V1', 0, false);
 tc.verifyLessThan(B.platform_mass, 1.0);
 tc.verifyLessThan(B.cost_eur, 2000);
-tc.verifyEqual(camera_variants(), {'LIDAR_AIRY', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'C_ARS548'});
+tc.verifyEqual(camera_variants(), {'LIDAR_AIRY', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V8_AXE', 'C_ARS548'});
+A = sensor_architecture('V8');                         % 16/12 : Airy + 3 caméras à 0°, +45°, -45°
+tc.verifyEqual({A.mounts.sensor}, {'lidar_rs_airy', 'cam_rpi_gs6', 'cam_rpi_gs6', 'cam_rpi_gs6'});
+tc.verifyEqual(rad2deg([A.mounts(2:4).yaw]), [0 45 -45], 'AbsTol', 1e-9);
+tc.verifyEqual(A.computer, 'cpu_orin_nano');           % Orin NX écarté (choisir_calculateur)
+B = sensor_budget('V8', 0, false);
+tc.verifyLessThan(B.system_mass, exigences().masse_max);
+tc.verifyEqual(B.champ_coverage, 1, 'AbsTol', 1e-9);     % champ exigé H ±60°, V -30° / +10° vu à 5 Hz
 A = sensor_architecture('V1+telem_tf03_180@0@0');
 tc.verifyEqual(numel(A.mounts), 3);
 end

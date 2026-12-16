@@ -26,13 +26,13 @@ Source : `suivi/02_ETAT_ACTUEL.md` (PR #1).
 
 | N° | Paramètre | Fichier | Valeur actuelle | Unité | Source | Impact | Qui confirme | Nouvelle valeur / source |
 |---|---|---|---|---|---|---|---|---|
-| H01 | Vitesse de l'essaim | `init/init_platform.m` (`V`) ; aussi `scenario_config`, `sensor_budget`, `collision_envelope`, classeur « Paramètres » | 50 | km/h | Ordre de grandeur avant-projet | fort | Safran (Q16) | |
+| H01 | Vitesse de l'essaim | `init/exigences.m` (`V`) ; `init/init_platform.m`, `scenario_config` | 50 | km/h | **Novalta 08/12** (base des exigences) | fort | – | |
 | H02 | Trajectoire : ligne droite, palier, attitude fixe (ni balancement ni vibrations) | `init/init_platform.m` | imposée | – | Décision 26/11 | moyen | Safran, mesure | |
 | H03 | Dimensions du plateau | `init/init_platform.m` (`dims`) | 1,0 × 1,0 × 0,8 | m | hyp. | faible | Safran | |
-| H04 | Rayon de l'essaim (orbite 10 m + demi-envergure 3 m) | `init/init_platform.m` (`rayon_essaim`) | 13 | m | hyp. | moyen | Safran (Q9, Q12) | |
+| H04 | Rayon de l'essaim (orbite 10 m + demi-envergure 3 m), volume « essaim » (option depuis 16/12) | `init/init_platform.m` (`rayon_essaim`) | 13 | m | hyp. | faible (option) | Safran (Q9, Q27) | |
 | H05 | Hauteur des drones au-dessus du plateau | `init/init_platform.m` (`h_drones`) | 1,2 | m | hyp. (ancien équilibre) | moyen | Safran (Q3) | |
-| H06 | Marge de sécurité autour de l'essaim | `init/init_platform.m` (`marge`) | 5 | m | hyp. | moyen* | Safran (Q12) | |
-| H07 | Seuils d'alerte en temps avant collision : danger / alerte / information | `functions/perception/collision_envelope.m` | 2,2 / 4 / 7,2 | s | 30 m et 100 m à 50 km/h ; 4 s : hyp. | moyen | Safran | |
+| H06 | Marge de sécurité autour de l'essaim, volume « essaim » (option depuis 16/12) | `init/init_platform.m` (`marge`) | 5 | m | hyp. | faible (option) | Safran | |
+| H07 | Seuils d'alerte en temps avant le volume : danger / alerte / information | `functions/perception/collision_envelope.m` | 2,2 / 4 / 7,2 | s | danger = préavis exigé (arrêt 4 s + latence, `exigences`) ; 4 s : hyp. ; 7,2 s = 100 m | moyen | Safran | |
 | H08 | Horizon de prédiction ; vitesse sous laquelle un objet est dit immobile | `functions/perception/collision_envelope.m` | 10 ; 1,5 | s ; m/s | hyp. | moyen | équipe | |
 
 ## 2. Monde et scénarios
@@ -130,19 +130,19 @@ Source : `suivi/02_ETAT_ACTUEL.md` (PR #1).
 
 | N° | Paramètre | Fichier | Valeur actuelle | Unité | Source | Impact | Qui confirme | Nouvelle valeur / source |
 |---|---|---|---|---|---|---|---|---|
-| H70 | Règle de choix automatique | `simulink/sl_bilan.m` | Orin Nano jusqu'à 1,5 Mpts/s et 1 caméra ; Orin NX jusqu'à 6 Mpts/s ; AGX Orin au-delà | – | hyp. ; **contredit « Orin NX écarté »** | fort | mesure (P4), Safran | |
+| H70 | Règle de choix automatique du calculateur | `init/choisir_calculateur.m` (`sensor_architecture`, `sl_bilan`) | Orin Nano jusqu'à 1,5 Mpts/s de LiDAR et 4 caméras ; AGX Orin au-delà (signalé, Q20) ; Orin NX jamais (règle « historique » en option) | – | hyp. (classification des seules zones désignées par le LiDAR) ; corrigé 16/12 | fort | mesure (P4), Safran (Q20) | |
 | H71 | Masse et puissance : Orin Nano / NX / AGX | `init/sensor_catalog.m` | 0,18 ; 12 / 0,25 ; 20 / 0,65 ; 40 | kg ; W | Ordres de grandeur fiches | moyen | constructeur | |
-| H72 | Calculateur fixé dans les architectures (Orin NX presque partout, dont C_ARS548 et R3) | `init/sensor_architecture.m` | `cpu_orin_nx` | – | hyp. ; **contredit « Orin NX écarté »** | fort | mesure (P4), Safran | |
+| H72 | Calculateur des architectures | `init/sensor_architecture.m` (`choisir_calculateur`) | règle H70 ; ancien choix gardé dans `A.computer_ancien` | – | corrigé 16/12 (Orin NX écarté) | fort | mesure (P4) | |
 | H73 | Débit de points du MX, estimé depuis sa grille | `simulink/sl_bilan.m` | calculé | pts/s | hyp. | faible | constructeur | |
 
 ## 9. Vitesse maximale sûre
 
 | N° | Paramètre | Fichier | Valeur actuelle | Unité | Source | Impact | Qui confirme | Nouvelle valeur / source |
 |---|---|---|---|---|---|---|---|---|
-| H74 | Décélération de l'essaim avec la charge | `simulink/sl_bilan.m` (`decel`), classeur « Paramètres » | 1,5 | m/s² | hyp. | fort* | Safran | |
-| H75 | Temps de réaction (détection, décision, début du freinage) | `simulink/sl_bilan.m` (`t_reaction`), classeur | 1,0 | s | hyp. | moyen* | Safran, mesure | |
-| H76 | Enveloppe : rayon, haut, bas | `simulink/sl_bilan.m`, classeur | 18 ; +6,2 ; −5,4 | m | Somme de H03 à H06 | moyen* | Safran (Q12) | |
-| H77 | Rafraîchissement exigé | `simulink/sl_bilan.m` (`f_min`), classeur | 10 | Hz | hyp. ; l'exigence est de 20 Hz | faible* | Safran (Q11) | |
+| H74 | Décélération de l'essaim avec la charge | `init/exigences.m` (`decel`) ; `simulink/sl_bilan.m`, `SL_VitesseMax` ; classeur « Paramètres » (ancienne valeur 1,5) | 3,47 | m/s² | **Novalta 08/12** : arrêt en 4 s depuis 50 km/h | fort* | – | |
+| H75 | Délai identification → freinage et latence de traitement | `init/exigences.m` (`latence`, `t_reaction`) ; `sl_bilan`, `SL_VitesseMax` | 0,2 + 0 | s | hyp. (2 trames à 10 Hz ; Q28 : 1 s avant freinage ?) | moyen* | Safran (Q28), mesure | |
+| H76 | Volume protégé : rayon, haut, bas | `init/exigences.m` (`R_vol`, `H_vol`) ; `collision_envelope`, `sl_bilan`, `sl_schema_champs` ; classeur (ancienne valeur 18 m) | 10 ; +7,5 ; −7,5 | m | **Novalta 08/12** (cylindre R 10 m, H 15 m, charge au centre) | moyen* | Safran (Q27 : 10 ou 13 m) | |
+| H77 | Rafraîchissement exigé (fonction complète, par obstacle suivi) | `init/exigences.m` (`f_min`, `f_cible`) ; `sl_bilan`, `sensor_budget`, `perception_metrics` | 5 (cible 10) | Hz | **Novalta 08/12** | faible* | – | |
 | H78 | Classes retenues : arbre, pylône, ligne, drone (ni oiseau ni véhicule) | `simulink/sl_bilan.m` (`classes`) | 4 classes | – | hyp. | moyen | Safran | |
 | H79 | L'essaim s'arrête devant l'obstacle, il ne le contourne pas | `simulink/sl_bilan.m` | – | – | hyp. | moyen | Safran | |
 
@@ -151,11 +151,11 @@ Source : `suivi/02_ETAT_ACTUEL.md` (PR #1).
 | N° | Paramètre | Fichier | Valeur actuelle | Unité | Source | Impact | Qui confirme | Nouvelle valeur / source |
 |---|---|---|---|---|---|---|---|---|
 | H80 | Fixations, câbles, conversion d'énergie | `evaluation/sensor_budget.m`, `simulink/sl_bilan.m` | +20 | % (masse et puissance) | hyp. | moyen | Safran (Q4), mesure | |
-| H81 | Batterie dédiée : énergie massique, durée | `evaluation/sensor_budget.m` | 200 ; 1 | Wh/kg ; h | hyp. | faible | Safran | |
+| H81 | Batterie dédiée : énergie massique, durée ; IMU + GNSS | `init/exigences.m` ; `evaluation/sensor_budget.m` | 200 ; 1 ; 0,05 kg et 1 W | Wh/kg ; h | hyp. | moyen (plafond 5 kg) | Safran (Q4) | |
 | H82 | Prix estimés (Helios 32, EchoFlight, Boson 18°, stéréo maison, radar coin, télé générique…) | Classeur (cellules jaunes des prix) | voir feuilles | € HT | Estimation | moyen | constructeur | |
 | H83 | Prix manquants (E2, DRVEGRD 152 et 169) | Classeur | – | € HT | Non publié | faible | constructeur | |
 | H84 | Taux de change et TVA | Classeur « Paramètres », `init/sensor_catalog.m` | 1,14 $ ; 0,87 £ ; 20 % | pour 1 € | Indicatif nov. 2026 | faible | équipe | |
-| H85 | Exigences : portée min / cible, fréquence | `evaluation/sensor_budget.m` (`EXIG`) | 30 / 100 ; 20–50 | m ; Hz | Avant-projet ; 30 m et 100 m confirmés le 02/12 | fort | Safran (Q11) | |
+| H85 | Exigences : identification, axe, fréquence, préavis | `init/exigences.m` ; `sensor_budget`, `perception_metrics`, `lidar_benchmark` | 40 (30 du bord) / 50 ; 5–10 ; 2,2 | m ; Hz ; s | **Novalta 08/12** (anciennes valeurs 30 / 100 m, 20 Hz : `EXIG.ancien`) | fort | Safran (Q25) | |
 | H86 | Cibles de comparaison des LiDAR (piéton, voiture, distances) | Classeur « Paramètres » | voir feuille | m | hyp. | faible | équipe | |
 
 ## Sensibilité
@@ -192,10 +192,10 @@ La ligne électrique est la classe limitante dans tous les cas. Pour V1 avec 2 p
 ## Incohérences relevées (non corrigées)
 
 1. **Diamètre d'un conducteur** : 30 mm dans `init_world`, 25 mm dans `scene_btp`, 22 mm dans le classeur.
-2. **Rafraîchissement exigé** : 10 Hz dans `sl_bilan`, 20 Hz dans `sensor_budget`.
-3. **Orin NX** : écarté le 02/12, mais toujours choisi par `sl_bilan` et `sensor_architecture`.
+2. ~~**Rafraîchissement exigé** : 10 Hz dans `sl_bilan`, 20 Hz dans `sensor_budget`.~~ Corrigé 16/12 : 5 Hz (cible 10 Hz) partout, depuis `init/exigences.m`.
+3. ~~**Orin NX** : écarté le 02/12, mais toujours choisi par `sl_bilan` et `sensor_architecture`.~~ Corrigé 16/12 : `init/choisir_calculateur.m`.
 4. **Priorité à la fumée** : `docs/cameras_reelles.md` la dit non prioritaire ; le cas de référence est l'incendie.
-5. **Valeurs recopiées à plusieurs endroits**, à changer ensemble : vitesse de 50 km/h (H01), enveloppe de 18 m (`init_platform`, `sl_bilan`, `SL_VitesseMax`, classeur), décélération et réaction (`sl_bilan`, `SL_VitesseMax`, classeur), réflectivités (`lidar_catalog_entry`, classeur), taux de change (`sensor_catalog`, classeur).
+5. **Valeurs recopiées à plusieurs endroits**, à changer ensemble : réflectivités (`lidar_catalog_entry`, classeur), taux de change (`sensor_catalog`, classeur). Depuis le 16/12, vitesse, volume, décélération, réaction et fréquence viennent de `init/exigences.m` ; il reste à mettre à jour le classeur « Paramètres » (18 m, 1,5 m/s², 1 s) et les blocs déjà posés dans `simulink/perception_charge_lib.slx` (valeurs enregistrées), après avoir prévenu l'autre membre.
 
 ## Questions client
 
@@ -210,8 +210,12 @@ Déjà posées (`suivi/03_QUESTIONS_CLIENT.md`, PR #1) : voir les renvois Q3 à 
 
 ## Identification (classement des obstacles, docs\identification.md)
 
-1. **H80** : pixels sur la taille caractéristique pour une qualité de 0,9 : 20 px (`P.N_ident`). Qualité σ(n) = 1 − exp(−ln10 (n/N)²). Tailles caractéristiques du catalogue : arbre 0,5 m, pylône 0,6 m, drone 0,5 m, oiseau 0,4 m, véhicule 1,5 m, ligne 0,022 m (`init/identification_params.m`, `init/sensor_catalog*.m`).
-2. **H81** : seuil d'identité, probabilité a posteriori de la bonne classe : 0,9 (`P.p_seuil`).
-3. **H82** : rattachement d'une piste au groupe de détections le plus proche : 5 m (`P.gate`). Sensibilité : 1 à 5 m, sans effet sur les fausses identités (voir docs\identification.md, § 6).
-4. **H83** : seuls les capteurs monoscopiques et stéréo de jour classent. LiDAR, radar, télémètre, thermique, événementiel et ToF ne classent pas.
-5. **H84** : une mauvaise étiquette est tirée uniformément parmi les K−1 autres classes ; prior uniforme ; observations indépendantes d'un pas à l'autre (optimiste : corrélation non modélisée).
+1. **H87** : pixels sur la taille caractéristique pour une qualité de 0,9 : 20 px (`P.N_ident`). Qualité σ(n) = 1 − exp(−ln10 (n/N)²). Tailles caractéristiques du catalogue : arbre 0,5 m, pylône 0,6 m, drone 0,5 m, oiseau 0,4 m, véhicule 1,5 m, ligne 0,022 m (`init/identification_params.m`, `init/sensor_catalog*.m`).
+2. **H88** : seuil d'identité, probabilité a posteriori de la bonne classe : 0,9 (`P.p_seuil`).
+3. **H89** : rattachement d'une piste au groupe de détections le plus proche : 5 m (`P.gate`), méthode « a posteriori » seulement (option depuis 16/12). Sensibilité : 1 à 5 m, sans effet sur les fausses identités (voir docs\identification.md).
+4. **H90** : seuls les capteurs monoscopiques et stéréo de jour classent. LiDAR, radar, télémètre, thermique, événementiel et ToF ne classent pas.
+5. **H91** : une mauvaise étiquette est tirée uniformément parmi les K−1 autres classes ; prior uniforme ; observations indépendantes d'un pas à l'autre (optimiste : corrélation non modélisée).
+6. **H92** : rattachement d'une étiquette de caméra mono à un objet mesuré en distance : rayon de visée à moins de 2 m + 0,02 × distance de l'objet (`run_tracker`, `cam_gate`) ; premier objet sur le rayon (masquage).
+7. **H93** : matrice de confusion d'une détection : q(n) sur la diagonale, (1 − q)/(K − 1) ailleurs (fusion de classe Bayes de `trackerGNN`, poids de la classe 0,7 par défaut toolbox).
+8. **H94** : identification d'une ligne HT = identification d'un de ses deux pylônes (Novalta : câbles déduits des pylônes) ; distance comptée jusqu'au conducteur.
+9. **H95** : scénario unique (Novalta 16/12) : géométrie de la forêt et de la ligne de S2, sans fumée ; chantier dans la clairière (x ≈ 700 m) avec une grue de 60 m sur la route, une seconde à l'écart, un bâtiment et des engins (classe « véhicule » : pas de classe « bâtiment » au catalogue) ; un grand arbre de 46 m sur la route (`scenario_config('SU')`, `init_world('foret_chantier')`).

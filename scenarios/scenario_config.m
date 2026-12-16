@@ -1,6 +1,9 @@
 function cfg = scenario_config(nom, varargin)
 %SCENARIO_CONFIG  Configuration des scénarios de perception (à passer à run_perception_scenario).
 %
+%   cfg = scenario_config('SU')                         SCÉNARIO UNIQUE Novalta (16/12, référence) :
+%                                                       forêt traversée par une ligne HT, puis
+%                                                       arrivée sur le chantier (grue sur la route)
 %   cfg = scenario_config('S2')                         pylône et lignes HT en croisière (forêt)
 %   cfg = scenario_config('S3')                         drone intrus lent (montagne)
 %   cfg = scenario_config('S3b')                        vol d'oiseaux (mer)
@@ -17,6 +20,17 @@ V_ESSAIM = 50/3.6;
 % Altitudes : centre du PLATEAU porte-capteurs (la charge). Valeurs = ancienne altitude des drones
 % - 1,2 m (h_drones, init_platform), pour garder l'enveloppe de collision au même endroit.
 switch upper(nom)
+    case 'SU'
+        % Même forêt et même ligne HT que S2, sans fumée (hors étude) ; même altitude (les
+        % conducteurs, ~52 m, coupent la tranche de vol) ; puis chantier dans la clairière
+        % (x ≈ 700 m) : la grue 1 est sur la route. Un grand arbre en lisière (46 m, hyp.) dépasse
+        % la canopée sur la route. Menaces : grand arbre, conducteurs, grue 1 (mât, flèche).
+        ALTITUDE = 51.8; DEPART = [100; 0]; DUREE = 45;
+        w0 = init_world('foret_chantier');
+        arbre = make_obstacle('grand_arbre', 'terrain_arbre', 'cyl', 'p', [560; -6; terrain_height(560, -6, w0)], ...
+            'r', 3, 'h', 46);
+        cfg = struct('name', 'SU_foret_ligne_chantier', 'env', 'foret_chantier', 'objects', arbre, ...
+            'center', DEPART, 'h', ALTITUDE, 'T', DUREE, 'filter', 'cv');
     case 'S2'
         % Le plateau traverse la forêt à une altitude qui coupe la ligne HT (conducteurs ~52 m,
         % une portée coupe le couloir ; un pylône passe à 25 m du trajet : quasi-collision).
@@ -56,7 +70,7 @@ switch upper(nom)
         cfg = struct('name', 'S3b_oiseaux', 'env', 'mer', 'objects', oiseaux, ...
             'center', DEPART, 'h', ALTITUDE, 'T', DUREE, 'filter', 'imm');
     otherwise
-        error('scenario_config:nom', 'Scénario inconnu : %s (S2, S3, S3b)', nom);
+        error('scenario_config:nom', 'Scénario inconnu : %s (SU, S2, S3, S3b)', nom);
 end
 cfg.assoc = o.assoc; cfg.mode = o.mode;
 cfg.arch = o.arch; cfg.lidar360 = o.lidar360; cfg.nav = o.nav; cfg.V = V_ESSAIM; cfg.seed = o.seed;

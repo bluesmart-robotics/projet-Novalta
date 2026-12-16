@@ -30,30 +30,30 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 08/12 : réponses Novalta reportées ici (DÉCISIONS PRISES) et dans `03` (Q25–Q28) [RK].
 
 - 09/12 : choix d'architecture sur l'exigence 40 m (`docs/choix_architecture_40m.md`) : base proposée LiDAR Airy + 3 caméras RPi GS 6 mm (2 types, ±67°) ; banc `camera_benchmark` : pylône 48,7 m / 2,26 s, drone 100,3 m / 4,84 s, 12/12 menaces vues ; 0,76 kg / 31 W / 1,95 k€ avec Orin NX (défaut du composeur) [RK].
-- 09/12 : modèle d'identification (`docs/identification.md`) : classe observée par détection caméra selon les pixels sur l'objet (hyp. 20 px pour 0,9, H80–H84), fusion d'identité par groupe et par piste (Bayes), métriques d'identification par menace ; scénario forêt : 8/11 menaces identifiées à ≥ 40 m, 4/11 avec mauvaise classe confirmée (cause : association piste–groupe en forêt dense) ; `test_identification` 5/5 [RK].
+- 09/12 : modèle d'identification (`docs/identification.md`) : classe observée par détection caméra selon les pixels sur l'objet (hyp. 20 px pour 0,9, H87–H91), fusion d'identité par groupe et par piste (Bayes), métriques d'identification par menace ; scénario forêt : 8/11 menaces identifiées à ≥ 40 m, 4/11 avec mauvaise classe confirmée (cause : association piste–groupe en forêt dense) ; `test_identification` 5/5 [RK].
 - 14/12 : deck soutenance 3 « algorithmes » (13 slides + notes) : modèles capteurs, sources des formules, Sensor Fusion Toolbox (GNN/JPDA/IMM, réglages vs défauts), vue multi-capteurs (VIO/LIO non simulés, Q24) ; hors repo (`soutenance3/`) [ML].
+- 16/12 : simulateur aligné sur Novalta 08/12 + scénario unique 16/12 (`rk/scenario-unique`) [RK] :
+  - `init/exigences.m` = source unique (V 50 km/h, arrêt 4 s → 3,47 m/s², volume R 10 m × H 15 m, identification 40 m de la charge, préavis 2,2 s, 5/10 Hz, champ ±60° / −30° +10°, système < 5 kg) ; branché dans `collision_envelope`, `perception_metrics`, `lidar_benchmark`, `sensor_budget` (masse système avec IMU + batterie, champ exigé, préavis), `sl_bilan`, `SL_VitesseMax`, `sl_schema_champs` ; anciennes valeurs en option ;
+  - scénario unique `scenario_config('SU')` (`init_world('foret_chantier')`) : forêt + ligne HT de S2 sans fumée, grand arbre 46 m, chantier avec grue sur la route ; 6 menaces ; référence des bancs ;
+  - architectures `V8` (Airy + 3 × GS 6 mm) et `V8_AXE` (+ GS 16 mm axe) ; `init/choisir_calculateur.m` : Orin NX jamais choisi (Nano ≤ 1,5 Mpts/s et 4 caméras, AGX au-delà signalé) ;
+  - banc SU (`evaluation/scenario_unique`) : V8 0,69 kg, dernière menace détectée à 47 m, préavis 2,7 s, 6/6 ; V1 et V8_AXE 120 m ; Airy seul 29 m (non conforme) ;
+  - identification : classe dans le pisteur (fusion de classe Bayes de `trackerGNN`), étiquette caméra portée par l'objet mesuré par le LiDAR sur son rayon de visée, ligne identifiée par ses pylônes ; `identification_benchmark` sur SU : V8 6/6 menaces identifiées à ≥ 40 m (44–52 m), 2 mauvaises classes (conducteurs) ; V8_AXE pareil (la télé ne classe que ce que le LiDAR mesure) ; V1 3/6 (pylône hors champ télé) ; anciennes méthodes : 80–200 m, artefact de la caméra mono (distance ±15 %) ;
+  - tests : `test_exigences` (nouveau), `test_cameras` + V8 ; hypothèses H70–H85 mises à jour, H87–H95 (renumérotées : H80–H84 déjà pris).
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
 - Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30.
 
 ## À FAIRE
-Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [RK] dans la PR.
-- Scénario unique 16/12 (branche + PR) : forêt traversée par une ligne HT (pylônes + câbles), puis arrivée sur le chantier ; remplace S2 / S3 / S3b comme cas de référence (anciens gardés en option) ; relancer le choix d'archi dessus [RK].
-- Aligner le simulateur sur les exigences Novalta 08/12 (branche + PR) [RK] :
-  - `collision_envelope` : cylindre R 10 m × H 15 m, charge au centre (au lieu de 18 m, −5,4 / +6,2 m) ;
-  - `perception_metrics` + bancs : identification ≥ 30 m du bord du volume (40 m de la charge, Q25) au lieu de 30 m du centre / 2,2 s / cible 7 s ; fréquence chaîne complète ≥ 5 Hz, cible 10 Hz (au lieu de 20 Hz) ;
-  - `sl_bilan` / `SL_VitesseMax` : marge 18 → 10 m, décélération 1,5 → ~3,5 m/s², temps de réaction selon Q28 ; recalculer la vitesse max sûre ;
-  - `sensor_budget` : temps d'alerte compté jusqu'au volume (aujourd'hui portée / vitesse, jusqu'à la charge) ; ajouter IMU + batterie au bilan (plafond 5 kg) ; exigences 5/10 Hz et 40 m (aujourd'hui 20 Hz et 30/100 m) ; architecture `V8` (Airy + 3 × GS 6 mm) dans `sensor_architecture` ;
-  - schéma des champs : secteur exigé H ±60°, V −30° / +10° (sens Q26), distance 40 m.
+Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]), acceptée par [RK] le 16/12.
+- Novalta 08/12 : reste le classeur « Paramètres » (18 m, 1,5 m/s², 1 s) et les blocs déjà posés dans `perception_charge_lib.slx` / exemples (valeurs enregistrées) : reconstruire la bibliothèque après avoir prévenu l'autre [RK].
 - Slide « exigences » du PowerPoint + mise à jour scénario unique [ML].
 - Identification sémantique (bâtiments, arbres, objets conséquents ; pylônes → câbles) [RK] :
-  - porte de Mahalanobis et classe dans l'association (corriger les 4 mauvaises identités), classification guidée par le LiDAR avec budget par trame ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
+  - conducteurs : classe « ligne » par la géométrie du nuage LiDAR (2 mauvaises classes restantes sur SU) ; plusieurs pistes par objet haut (grand arbre : 3) ; budget de classification par trame ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
   - images de segmentation AirSim du scénario unique (forêt + ligne HT + chantier) pour entraîner / tester un détecteur type YOLO, matrice de confusion à la place de l'hyp. 20 px (hors repo) [ML].
-- Filtrage sol/végétation (fausses pistes LiDAR en forêt) [RK].
+- Filtrage sol/végétation (fausses pistes LiDAR en forêt) : sur SU, V8 0 fausse piste mais 8–10 fausses alertes (moitié fausses détections, moitié arbres proches) [RK].
 - Archi caméra + radar (demande Novalta 08/12) : base C_ARS548 sans thermique + caméra grand angle 120° ; comparer à LiDAR + caméras (V1, V8) sur le scénario unique ; état de l'art fusion caméra + radar [ML].
 - Fiches principe : radars (24 / 60 / 77–79 GHz : pourquoi quelle fréquence), LiDAR (solid-state vs rotatif) ; coût, masse, conso par solution [ML].
 - P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; confirmer hyp. sensibles : SER des lignes (radar), « pixels sur cible » (caméras), réflectivités LiDAR, prix manquants (E2, DRVEGRD) [ML].
-- P1 suite : corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3) [RK].
 - P4 : charge de calcul de la chaîne ramenée à la carte (Orin Nano, Qualcomm) ; remplacer la règle hyp. de choix du calculateur ; préciser « SED » (carte citée en réunion) [ML].
 - P5 suite (option) : Doppler radar dans le pisteur ; régler P_D / fouillis JPDA et transitions IMM ; comparer `gospa_metric` à `trackGOSPAMetric` (`docs/algorithmes.md` § 8) [ML].
 - P6 : vitesse max sûre en simulation temporelle sur le scénario unique (Simulink : vol 3D animé en ligne droite, mais vitesse max encore calculée sur 1 trame) [RK].

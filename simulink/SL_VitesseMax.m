@@ -7,14 +7,14 @@ classdef SL_VitesseMax < matlab.System
     % vitesse max (km/h). Calcul : sl_bilan, figure : sl_figure_vitesse.
 
     properties (Nontunable)
-        % Rafraîchissement exigé dans l'axe (Hz)
-        FrequenceMin = 10
-        % Temps de réaction : détection, décision, début du freinage (s)
-        TempsReaction = 1
-        % Décélération de l'essaim avec la charge (m/s²)
-        Deceleration = 1.5
-        % Marge : rayon de l'enveloppe à protéger autour de la charge (m)
-        Marge = 18
+        % Rafraîchissement exigé (Hz) — Novalta 08/12 : 5 Hz min, 10 Hz cible
+        FrequenceMin = 5
+        % Latence + délai avant freinage (s) — hyp. 0,2 s (Q28 : 1 s ?)
+        TempsReaction = 0.2
+        % Décélération de l'essaim (m/s²) — arrêt en 4 s depuis 50 km/h
+        Deceleration = 3.47
+        % Rayon du volume protégé autour de la charge (m) — Novalta : 10 m
+        Marge = 10
         % Afficher la figure par classe d'obstacle
         AfficherFigure (1,1) logical = true
         % Enregistrer la figure en PNG (dossier simulink\figures)
@@ -32,8 +32,9 @@ classdef SL_VitesseMax < matlab.System
         function y = stepImpl(obj, D)
             if ~obj.Fait
                 A = sl_architecture(D);
+                E = exigences();
                 B = sl_bilan(A, struct('f_min', obj.FrequenceMin, 't_reaction', obj.TempsReaction, ...
-                    'decel', obj.Deceleration, 'marge', obj.Marge));
+                    'decel', obj.Deceleration, 'marge', obj.Marge, 'dz_haut', E.H_vol/2, 'dz_bas', -E.H_vol/2));
                 sl_bilan_afficher(B, 'vitesse');
                 if obj.AfficherFigure
                     f = sl_figure_vitesse(B, struct('enregistrer', obj.Enregistrer, 'nom', strrep(char(obj.NomFichier), '''', '')));
