@@ -88,7 +88,7 @@ Résultats à citer (déjà calculés, ne pas relancer en séance) :
 - localisation : 0,7–0,9 m RMS, cap 3–4° RMS ;
 - forêt : JPDA 2,8 fausses pistes contre 6,0 en GNN + IMM ; temps d'alerte presque identique (les capteurs limitent, pas l'algorithme) ;
 - identification forêt (09/12) : 8/11 menaces identifiées à ≥ 40 m ; 4/11 avec une mauvaise classe. **Attention** : non retrouvé le 16/12 sur S2 (0/3 conducteurs identifiés, normal car déduits des pylônes) ; ne pas citer sans revoir avec [RK] ;
-- caméra + radar (16/12, S2) : CR1 alerte à temps sur 3/3 conducteurs, la base LiDAR sur 1/3 (`docs/archi_camera_radar.md`) ;
+- caméra + radar (16/12, S2, écartée car trop coûteuse) : CR1 alerte à temps sur 3/3 conducteurs, la base LiDAR sur 1/3 ; piste d'amélioration de la base : caméra télé dans l'axe, IMM (`docs/archi_camera_radar.md`) ;
 - base proposée Airy + 3 caméras GS 6 mm : pylône vu à 48,7 m, 0,76 kg, 31 W, 1,95 k€.
 
 ---

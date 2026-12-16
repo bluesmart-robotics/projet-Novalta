@@ -1,5 +1,7 @@
 # Architecture caméra + radar : analyse et état de l'art
 
+> **Décision Novalta (16/12) : solution radar écartée, trop coûteuse. La base LiDAR + caméras reste la priorité.** Ce document est gardé comme trace de l'étude demandée le 08/12 ; les architectures CR restent jouables dans le simulateur (option).
+
 Rédigé le 16/12/2026 [ML]. Demande Novalta du 08/12 : étudier aussi une solution **caméra + radar**, sur la base « C_ARS548 sans la thermique + caméra grand angle 120° », et la comparer à LiDAR + caméras. § 1 et le tableau de tête du § 2 sont sur papier ; les résultats MATLAB du 16/12 sont au § 2.
 
 ---
@@ -71,7 +73,7 @@ Chaîne complète avec suivi et identification (`run_perception_scenario`) :
 - Prix : +0,36 kg, +12 W, +1,4 k€ pour CR1 par rapport à REF (bilans ci-dessus).
 - Aucune des deux n'identifie les conducteurs : normal, Novalta demande de les **déduire des pylônes**. L'identification des pylônes et des arbres reste à évaluer sur le scénario unique.
 - Le « 8/11 menaces identifiées à ≥ 40 m » du 09/12 ne se retrouve pas sur S2 : à revoir avec [RK].
-- **À trancher en équipe** : la base LiDAR reste-t-elle la référence, alors qu'elle rate 2 conducteurs sur 3 dans la chaîne complète ? Pistes : CR1, ou REF + caméra télé GS 16 mm dans l'axe (option déjà notée le 09/12).
+- Base LiDAR retenue (16/12) malgré ce résultat : à améliorer sur les conducteurs (caméra télé GS 16 mm dans l'axe, filtre IMM, confirmation de piste). L'argument radar à garder en réserve : préavis ~3 fois plus long sur les câbles.
 
 ---
 
@@ -121,5 +123,4 @@ Remarque CR2 : la base `CAM_RPI_GS6` place la caméra centrale avec son montage 
 
 ## 5. Questions pour Novalta
 
-Déjà ouvertes : Q26 (sens du champ vertical), Q29 (résolution pour identifier), Q30 (identifier sur 120° ou seulement dans l'axe). Nouvelle :
-- La bande radar 76–81 GHz (automobile) est-elle utilisable sur l'essaim ? A : oui, Novalta s'en charge. B : non, rester sur LiDAR + caméra.
+Ouvertes et utiles aussi pour la base LiDAR : Q26 (sens du champ vertical), Q29 (résolution pour identifier), Q30 (identifier sur 120° ou seulement dans l'axe). Usage aéroporté de la bande 76–81 GHz : sans objet tant que le radar est écarté.

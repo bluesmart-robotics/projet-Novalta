@@ -40,7 +40,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 16/12 : ménage : doublon `docs/plateau_capteurs-1.md` supprimé ; README (racine, liste des docs) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
-- Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q32.
+- Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30, Q32.
 
 - Préparer la réunion Novalta (focus algorithmes) : répétition complète sous MATLAB du guide `docs/demo_reunion_algorithmes.md` [ML].
 
@@ -58,7 +58,7 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [R
   - porte de Mahalanobis et classe dans l'association (corriger les 4 mauvaises identités), classification guidée par le LiDAR avec budget par trame ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
   - images de segmentation AirSim du scénario unique (forêt + ligne HT + chantier) pour entraîner / tester un détecteur type YOLO, matrice de confusion à la place de l'hyp. 20 px (hors repo) [ML].
 - Filtrage sol/végétation (fausses pistes LiDAR en forêt) [RK].
-- Archi caméra + radar : S2 fait ; à refaire sur le scénario unique ; décider en équipe si la base LiDAR reste la référence (1/3 conducteurs alertés à temps) ou si on passe à CR1 / REF + GS 16 mm dans l'axe [ML] [RK].
+- Base LiDAR + caméras : remonter l'alerte sur les conducteurs HT (1/3 à temps sur S2) : tester REF + GS 16 mm dans l'axe, filtre IMM, logique de confirmation ; sur S2 puis le scénario unique [ML].
 - Identification : comprendre l'écart entre « 8/11 à 40 m » (09/12) et S2 du 16/12 ; extraire la classe erronée des conducteurs [RK].
 - P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; confirmer hyp. sensibles : SER des lignes (radar), « pixels sur cible » (caméras), réflectivités LiDAR, prix manquants (E2, DRVEGRD) [ML].
 - P1 suite : corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3) [RK].
@@ -95,3 +95,4 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [R
   - livrables : principe de chaque type de capteur retenu, coût / masse / conso de chaque solution ; étudier aussi caméra + radar.
 - 16/12 (Novalta, rapporté par [ML]) : simulation simplifiée, un seul scénario : l'essaim traverse une forêt avec une ligne HT, puis arrive sur le chantier. Cas oiseaux, incendie / fumée, nuit retirés de l'étude (gardés en option dans le simulateur, non évalués).
 - 16/12 (équipe) : prochaine réunion Novalta centrée sur les algorithmes et les blocs MATLAB / Simulink utilisés ; présentation en direct du simulateur pour montrer et expliquer ce qui est fait.
+- 16/12 (Novalta, rapporté par [ML]) : base LiDAR + caméras = priorité ; solution caméra + radar écartée (trop coûteuse), gardée en option dans le simulateur et dans `docs/archi_camera_radar.md`.
