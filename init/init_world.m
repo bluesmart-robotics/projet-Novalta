@@ -3,6 +3,8 @@ function world = init_world(env, varargin)
 %
 %   world = init_world()                       zone de dépose (S1) : terrain doux + boîtes
 %   world = init_world('foret')                forêt (incendie) : arbres, ligne HT, mât, panache
+%   world = init_world('foret_chantier')       scénario unique 16/12 : même forêt et même ligne HT,
+%                                              sans panache, puis chantier dans la clairière (x ≈ 700 m)
 %   world = init_world('montagne')             relief marqué, ligne HT dans la vallée, mât au sommet
 %   world = init_world('mer')                  mer plate : navire lent, éolienne en mer
 %   world = init_world(env, 'smoke', 0.6, 'night', 1, 'seed', 3, 'trees', 200)
@@ -42,7 +44,7 @@ switch world.env
                        -13,  -12,    7,    8,   0,  12;     % arbre / poteau
                        3.4,  3.8, -0.2,  0.2,   0,  10;     % poteau près de la charge (ToF)
                         -6,   -4,   -3,   -1,   0, 1.5];    % caisse au sol
-    case 'foret'
+    case {'foret', 'foret_chantier'}
         world.hills = [ 200,   250,  30,  150;
                         500,  -300,  40,  200;
                        -100,  -200,  20,  120];
@@ -61,6 +63,25 @@ switch world.env
             'p', [300; 60; terrain_height(300, 60, world) + 2], 'p2', [4; 1.5; 2], ...
             'motion', 'cv', 'v', [0; -3; 0]);
         world.smoke_zones = [560, 30, 70, 0.8, 150];          % panache de l'incendie
+        if strcmp(world.env, 'foret_chantier')
+            % Scénario unique (Novalta 16/12) : pas d'incendie, arrivée sur un chantier dans la
+            % clairière de dépose (x = 700). Géométries : hyp. (ordres de grandeur d'un petit chantier).
+            % Pas de classe « bâtiment » dans le catalogue : bâtiment et engins en 'vehicule'
+            % (objet conséquent), grue en 'pylone_mat' (hyp., voir docs/scenario_unique.md).
+            world.smoke_zones = zeros(0, 5);
+            zc = terrain_height(700, 0, world);
+            obj{end+1} = make_obstacle('batiment_chantier', 'vehicule', 'box', ...
+                'p', [690; -25; zc + 7.5], 'p2', [10; 6; 7.5]);            % R+4, 20 x 12 x 15 m
+            obj{end+1} = make_obstacle('grue_mat', 'pylone_mat', 'cyl', ...
+                'p', [715; 18; terrain_height(715, 18, world)], 'r', 1.0, 'h', 48);   % grue à tour
+            zf = terrain_height(715, 18, world) + 46;
+            obj{end+1} = make_obstacle('grue_fleche', 'pylone_mat', 'seg', ...
+                'p', [715; 18; zf], 'p2', [715; -22; zf], 'r', 0.8);       % flèche de 40 m qui coupe la route
+            obj{end+1} = make_obstacle('pelleteuse', 'vehicule', 'box', ...
+                'p', [705; 10; zc + 1.5], 'p2', [3; 1.5; 1.5]);
+            obj{end+1} = make_obstacle('camion_chantier', 'vehicule', 'box', ...
+                'p', [680; 12; zc + 1.8], 'p2', [4; 1.3; 1.8], 'motion', 'cv', 'v', [0; -2; 0]);
+        end
     case 'montagne'
         world.hills = [ 150,   250, 160, 140;                  % crête au Nord du couloir
                         150,  -260, 140, 140;                  % crête au Sud : vallée le long de y = 0
@@ -86,7 +107,7 @@ switch world.env
             'p', [200; -80; 10], 'r', 0.5, 'h', 25, 'motion', 'cv', 'v', [0; 4; 0]);
     otherwise
         rng(rng_old);
-        error('init_world:env', 'Environnement inconnu : %s (depose, foret, montagne, mer)', env);
+        error('init_world:env', 'Environnement inconnu : %s (depose, foret, foret_chantier, montagne, mer)', env);
 end
 rng(rng_old);
 world.objects = [obj{:}];
