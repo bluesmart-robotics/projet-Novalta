@@ -4,7 +4,7 @@ Rédigé le 16/12/2026 [ML]. La prochaine réunion porte sur les **algorithmes**
 
 Sources : `docs/algorithmes.md` (détail de chaque algorithme, `fichier:ligne`, questions probables), `simulink/README.md`, `docs/identification.md`, `docs/choix_architecture_40m.md`.
 
-**Non testé.** Ce guide a été écrit sans MATLAB. Faire une répétition complète la veille (§ 5). Les commandes marquées **(à tester)** n'ont jamais été lancées sous cette forme.
+**Testé le 16/12** (`main` fd3a152) : toutes les commandes du § 3 tournent. Durées : C_ARS548 52 s, IMM 81 s (à lancer avant la séance), JPDA 37 s ; `tester_blocs(false)` 56/56 en 22 s. Refaire une répétition la veille (§ 5).
 
 ---
 
@@ -57,7 +57,7 @@ Démonstration conseillée : partir de V1 (défaut du banc), passer la caméra e
 startup_sim
 R = run_perception_scenario(scenario_config('S2', 'arch', 'C_ARS548'));           % référence radar
 A8 = 'LIDAR_AIRY+cam_rpi_gs6@0@-10+cam_rpi_gs6@45@-10+cam_rpi_gs6@-45@-10';      % base proposée 09/12 (Airy + 3 × GS 6 mm)
-R = run_perception_scenario(scenario_config('S2', 'arch', A8));                   % (à tester avec le pisteur)
+R = run_perception_scenario(scenario_config('S2', 'arch', A8));                   % chaîne complète
 R = run_perception_scenario(scenario_config('S2', 'filter', 'imm'));              % IMM au lieu de CV
 R = run_perception_scenario(scenario_config('S2', 'assoc', 'jpda'));              % JPDA au lieu de GNN
 ```
@@ -80,10 +80,15 @@ Les figures sortent de `plot_perception_scenario`. Ordre de présentation et app
 | Risque | `collision_envelope`, `assess_collision_risk` | `functions/perception/` | MAISON | CPA / TTC analytiques, 3 niveaux d'alerte |
 | Métriques | `perception_metrics`, `gospa_metric`, `identification_metrics` | `evaluation/` | MAISON | Distance de 1re détection / identification, GOSPA, fausses pistes |
 
+Point à montrer (16/12, S2, C_ARS548) : le 3e conducteur est alerté trop tard en CV / GNN et en JPDA (−0,6 s, à 10 m), à temps en IMM (3,6 s). Bonne illustration de l'effet du filtre.
+
+Sans figures : `cfg = scenario_config(...); cfg.figures = false; R = run_perception_scenario(cfg);` (l'option n'est pas acceptée par `scenario_config`).
+
 Résultats à citer (déjà calculés, ne pas relancer en séance) :
 - localisation : 0,7–0,9 m RMS, cap 3–4° RMS ;
 - forêt : JPDA 2,8 fausses pistes contre 6,0 en GNN + IMM ; temps d'alerte presque identique (les capteurs limitent, pas l'algorithme) ;
-- identification forêt : 8/11 menaces identifiées à ≥ 40 m ; 4/11 avec une mauvaise classe (association piste–groupe en forêt dense, correctif prévu [RK]) ;
+- identification forêt (09/12) : 8/11 menaces identifiées à ≥ 40 m ; 4/11 avec une mauvaise classe. **Attention** : non retrouvé le 16/12 sur S2 (0/3 conducteurs identifiés, normal car déduits des pylônes) ; ne pas citer sans revoir avec [RK] ;
+- caméra + radar (16/12, S2, écartée car trop coûteuse) : CR1 alerte à temps sur 3/3 conducteurs, la base LiDAR sur 1/3 ; piste d'amélioration de la base : caméra télé dans l'axe, IMM (`docs/archi_camera_radar.md`) ;
 - base proposée Airy + 3 caméras GS 6 mm : pylône vu à 48,7 m, 0,76 kg, 31 W, 1,95 k€.
 
 ---
