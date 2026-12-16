@@ -27,6 +27,21 @@ o = make_obstacle('v', 'vehicule', 'box', 'p', [0; 0; 0], 'p2', [2; 2; 2]);
 [~, d] = obstacle_closest_point(o, 0, q); tc.verifyEqual(d, hypot(8, 3), 'AbsTol', 1e-12);
 end
 
+function testScenarioUniqueWorld(tc)
+% Scénario unique (16/12) : même ligne HT que la forêt, pas de panache, chantier avec une
+% flèche de grue qui coupe la route à l'altitude du plateau.
+w = init_world('foret_chantier');
+noms = {w.objects.name};
+tc.verifyTrue(any(startsWith(noms, 'conducteur_')));
+tc.verifyTrue(all(ismember({'grue_mat', 'grue_fleche', 'batiment_chantier'}, noms)));
+tc.verifyEmpty(w.smoke_zones);
+cfg = scenario_config('SU');
+tc.verifyEqual(cfg.env, 'foret_chantier');
+f = w.objects(strcmp(noms, 'grue_fleche'));
+tc.verifyLessThan(abs(f.p(3) - cfg.h), 7.5);                   % dans la tranche du volume protégé
+tc.verifyGreaterThan(cfg.center(1) + cfg.V*cfg.T, f.p(1));     % la route atteint le chantier
+end
+
 function testVectorizedClosestPointsMatchScalar(tc)
 w = init_world('foret', 'trees', 30);
 q = [300; 10; 50]; t = 4;

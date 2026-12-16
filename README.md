@@ -23,6 +23,7 @@ Configuration requise : MATLAB R2026b et Sensor Fusion and Tracking Toolbox.
 
 ```matlab
 startup_sim
+run_SU                      % SCÉNARIO UNIQUE (16/12) : forêt + ligne HT, puis chantier (docs\scenario_unique.md)
 run_S2_pylone               % ligne HT et pylône en croisière (forêt)
 run_S3_intrus               % drone tiers lent en route de collision (montagne)
 run_S3b_oiseaux             % vol de goélands (mer)
