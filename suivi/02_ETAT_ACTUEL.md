@@ -33,9 +33,13 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 09/12 : modèle d'identification (`docs/identification.md`) : classe observée par détection caméra selon les pixels sur l'objet (hyp. 20 px pour 0,9, H80–H84), fusion d'identité par groupe et par piste (Bayes), métriques d'identification par menace ; scénario forêt : 8/11 menaces identifiées à ≥ 40 m, 4/11 avec mauvaise classe confirmée (cause : association piste–groupe en forêt dense) ; `test_identification` 5/5 [RK].
 - 14/12 : deck soutenance 3 « algorithmes » (13 slides + notes) : modèles capteurs, sources des formules, Sensor Fusion Toolbox (GNN/JPDA/IMM, réglages vs défauts), vue multi-capteurs (VIO/LIO non simulés, Q24) ; hors repo (`soutenance3/`) [ML].
 - 16/12 : guide de démo réunion `docs/demo_reunion_algorithmes.md` : déroulé 30 min, blocs Simulink et appels MATLAB à montrer (TB / maison), chiffres à citer, préparation ; non testé (pas de MATLAB) [ML].
+- 16/12 : `docs/principe_capteurs.md` : principe radar (FMCW, 24 / 60 / 77–79 GHz), LiDAR (rotatif, dôme, MEMS, SPAD, flash), caméra (pixels sur l'objet, stéréo, global shutter) ; coût / masse / conso par solution [ML].
+- 16/12 : `docs/archi_camera_radar.md` (papier) : caméra 120° 1,6 Mpx n'identifie pas à 40 m (≈ 10 px sur un pylône, hyp. 20 px) ; archis CR0–CR2 (CR1 = ARS 548 + 3 × GS 6 mm ≈ 1,2 kg / 40 W / 2,8 k€ contre 0,69 kg / 23 W / 1,42 k€ base LiDAR) ; état de l'art fusion (objet, détection type CenterFusion, BEV) ; Q31 [ML].
+- 16/12 : `docs/charge_calcul.md` (P4, papier) : la détection d'objets sur image domine ; Orin Nano possible avec YOLOv8n INT8 ou fenêtres guidées par le LiDAR ; pas de réduction à 640 px sans recalcul ; « SED » non identifiée (Q32) [ML].
+- 16/12 : ménage : doublon `docs/plateau_capteurs-1.md` supprimé ; README (racine, liste des docs) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
-- Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30.
+- Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q32.
 
 - Préparer la réunion Novalta (focus algorithmes) : répétition complète sous MATLAB du guide `docs/demo_reunion_algorithmes.md` [ML].
 
@@ -53,16 +57,15 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [R
   - porte de Mahalanobis et classe dans l'association (corriger les 4 mauvaises identités), classification guidée par le LiDAR avec budget par trame ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
   - images de segmentation AirSim du scénario unique (forêt + ligne HT + chantier) pour entraîner / tester un détecteur type YOLO, matrice de confusion à la place de l'hyp. 20 px (hors repo) [ML].
 - Filtrage sol/végétation (fausses pistes LiDAR en forêt) [RK].
-- Archi caméra + radar (demande Novalta 08/12) : base C_ARS548 sans thermique + caméra grand angle 120° ; comparer à LiDAR + caméras (V1, V8) sur le scénario unique ; état de l'art fusion caméra + radar [ML].
-- Fiches principe : radars (24 / 60 / 77–79 GHz : pourquoi quelle fréquence), LiDAR (solid-state vs rotatif) ; coût, masse, conso par solution [ML].
+- Archi caméra + radar : analyse papier faite (`docs/archi_camera_radar.md`) ; reste à lancer `sensor_budget` / `camera_benchmark` / `run_perception_scenario` sur CR1, CR2 et la base LiDAR (commandes § 4), puis sur le scénario unique [ML].
 - P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; confirmer hyp. sensibles : SER des lignes (radar), « pixels sur cible » (caméras), réflectivités LiDAR, prix manquants (E2, DRVEGRD) [ML].
 - P1 suite : corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3) [RK].
-- P4 : charge de calcul de la chaîne ramenée à la carte (Orin Nano, Qualcomm) ; remplacer la règle hyp. de choix du calculateur ; préciser « SED » (carte citée en réunion) [ML].
+- P4 suite : mesurer YOLOv8 (TensorRT FP16 / INT8, tuiles pleine résolution) sur une carte Orin Nano si disponible ; remplacer la règle hyp. de `sl_bilan` par un budget en images / s (avec [RK]) ; « SED » : Q32 [ML].
 - P5 suite (option) : Doppler radar dans le pisteur ; régler P_D / fouillis JPDA et transitions IMM ; comparer `gospa_metric` à `trackGOSPAMetric` (`docs/algorithmes.md` § 8) [ML].
 - P6 : vitesse max sûre en simulation temporelle sur le scénario unique (Simulink : vol 3D animé en ligne droite, mais vitesse max encore calculée sur 1 trame) [RK].
 - P7 : AirSim caméra de profondeur + limite flux caméra ; décor du scénario unique (forêt, ligne HT, chantier) [ML].
 - Roulis des capteurs : aujourd'hui Simulink seulement ; à porter dans `sensor_architecture` et les campagnes MC si besoin [RK].
-- Ménage repo : README (chemin OneDrive périmé), doublon `docs/plateau_capteurs-1.md`, fichiers .mat/.log versionnés ; renommer configs capteurs A–D (≠ architectures A–D soutenance 1) [ML].
+- Ménage repo suite : fichiers .mat/.log versionnés (décider ensemble : résultats gardés ou non) ; renommer configs capteurs A–D (≠ architectures A–D soutenance 1) [ML].
 - Retiré 16/12 (simplification Novalta, gardé en option dans le code) : P3 scénario incendie, cas oiseaux, scénario menace latérale, fumée, nuit.
 
 ## DÉCISIONS PRISES

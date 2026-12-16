@@ -1,4 +1,4 @@
-# 03 – QUESTIONS CLIENT (Safran) – mise à jour 08/12/2026
+# 03 – QUESTIONS CLIENT (Safran) – mise à jour 16/12/2026
 Questions claires, orientées décision, sans jargon, options A/B. Quand le client répond : décision → 02_ETAT_ACTUEL.md, question supprimée ici.
 08/12 : réponses Novalta → Q7, Q11, Q12, Q13, Q16, Q18, Q19 résolues (voir 02, DÉCISIONS PRISES) ; Q17 rendue à l'équipe (comparer caméra + radar, voir 02, À FAIRE) ; Q4 réduite à l'énergie ; Q25 à Q30 ajoutées.
 
@@ -60,3 +60,9 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 30. L'identification doit-elle couvrir tout le champ de 120°, ou la détection suffit-elle sur les côtés ?
    Constat 09/12 : identifier sur 120° impose 3 caméras ; une caméra dans l'axe suffit si les côtés n'ont besoin que de la détection (LiDAR).
    A : identification sur 120°. B : identification dans l'axe, détection seule sur les côtés.
+31. Peut-on utiliser un radar de bande automobile (76–81 GHz) sur l'essaim ?
+   Constat 16/12 : cette bande est prévue pour les véhicules routiers ; son usage sur un aéronef n'est pas couvert par ces textes (à vérifier). Ne compte que si la solution caméra + radar est retenue (`docs/archi_camera_radar.md`).
+   A : oui, Novalta vérifie l'autorisation. B : non, rester sur LiDAR + caméra.
+32. Quelle est la carte de calcul « SED » citée en réunion ?
+   Constat 16/12 : nous ne l'avons pas identifiée ; l'Orin Nano semble suffire si la détection d'objets est guidée par le LiDAR (`docs/charge_calcul.md`).
+   A : Novalta donne la référence exacte. B : nous restons sur Orin Nano, Qualcomm en option.
