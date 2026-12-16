@@ -207,3 +207,11 @@ Déjà posées (`suivi/03_QUESTIONS_CLIENT.md`, PR #1) : voir les renvois Q3 à 
   A : près du panache, avec une visibilité typique donnée par Safran. B : panache contourné, fumée légère seulement.
 - **[QUESTION CLIENT À LOGGER] L'Orin NX étant écarté, un calculateur plus puissant (AGX Orin) l'est-il aussi ?** (H70, H72)
   A : oui, tout doit tenir sur une carte de type Orin Nano ou Qualcomm. B : non, acceptable si le budget le permet.
+
+## Identification (classement des obstacles, docs\identification.md)
+
+1. **H80** : pixels sur la taille caractéristique pour une qualité de 0,9 : 20 px (`P.N_ident`). Qualité σ(n) = 1 − exp(−ln10 (n/N)²). Tailles caractéristiques du catalogue : arbre 0,5 m, pylône 0,6 m, drone 0,5 m, oiseau 0,4 m, véhicule 1,5 m, ligne 0,022 m (`init/identification_params.m`, `init/sensor_catalog*.m`).
+2. **H81** : seuil d'identité, probabilité a posteriori de la bonne classe : 0,9 (`P.p_seuil`).
+3. **H82** : rattachement d'une piste au groupe de détections le plus proche : 5 m (`P.gate`). Sensibilité : 1 à 5 m, sans effet sur les fausses identités (voir docs\identification.md, § 6).
+4. **H83** : seuls les capteurs monoscopiques et stéréo de jour classent. LiDAR, radar, télémètre, thermique, événementiel et ToF ne classent pas.
+5. **H84** : une mauvaise étiquette est tirée uniformément parmi les K−1 autres classes ; prior uniforme ; observations indépendantes d'un pas à l'autre (optimiste : corrélation non modélisée).
