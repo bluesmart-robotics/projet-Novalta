@@ -39,6 +39,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 16/12 : calculs MATLAB (S2, `main` fd3a152) : CR1 1,27 kg / 49 W / 3,3 k€, alerte à temps 3/3 conducteurs ; base Airy + 3 × GS 6 mm 0,91 kg / 37 W / 1,95 k€, 1/3 seulement (93 / 39 / 26 m), 5 fausses alertes ; 0/3 conducteurs identifiés (déduits des pylônes) ; « 8/11 à 40 m » non retrouvé sur S2 ; guide de démo : toutes les commandes OK, `tester_blocs(false)` 56/56 ; `scenario_config` ignore 'figures' ; bilan CR2 choisit un Orin Nano (règle incohérente) [ML].
 - 16/12 : ménage : doublon `docs/plateau_capteurs-1.md` supprimé ; README (racine, liste des docs) [ML].
 - 16/12 : essais base LiDAR sur S2 (3 graines, `docs/resultats_calc_16-12.md`) : Airy + 3 × GS 6 mm tient le préavis 2,2 s sur 2/9 conducteurs, IMM ou confirmation [2 3] n’y changent rien (plus de fausses alertes) ; + caméra GS 16 mm dans l’axe (1,12 kg / 38 W / 2,04 k€) : 9/9, alerte à 50–125 m ; fausses alertes 9–15 / min à traiter ; option `cfg.confirm` ajoutée à `run_perception_scenario` ; `test_perception` 27/27 [ML].
+- 16/12 : scénario unique `SU` (`scenario_config('SU')`, `run_SU`, monde `foret_chantier`) : forêt + ligne HT de S2, sans panache, puis chantier (flèche de grue qui coupe la route, mât, bâtiment, engins) ; option `figures` dans `scenario_config` ; test `testScenarioUniqueWorld` ; `docs/scenario_unique.md` [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
 - Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30, Q32.
@@ -47,7 +48,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 
 ## À FAIRE
 Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [RK] dans la PR.
-- Scénario unique 16/12 (branche + PR) : forêt traversée par une ligne HT (pylônes + câbles), puis arrivée sur le chantier ; remplace S2 / S3 / S3b comme cas de référence (anciens gardés en option) ; relancer le choix d'archi dessus [RK].
+- Scénario unique : `SU` fait [ML] ; reste : classe « bâtiment » au catalogue (à décider), scène Simulink forêt + chantier, relancer le choix d'archi et les bancs sur `SU` [RK].
 - Aligner le simulateur sur les exigences Novalta 08/12 (branche + PR) [RK] :
   - `collision_envelope` : cylindre R 10 m × H 15 m, charge au centre (au lieu de 18 m, −5,4 / +6,2 m) ;
   - `perception_metrics` + bancs : identification ≥ 30 m du bord du volume (40 m de la charge, Q25) au lieu de 30 m du centre / 2,2 s / cible 7 s ; fréquence chaîne complète ≥ 5 Hz, cible 10 Hz (au lieu de 20 Hz) ;
