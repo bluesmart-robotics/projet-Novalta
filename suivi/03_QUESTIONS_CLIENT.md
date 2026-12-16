@@ -1,54 +1,32 @@
-# 03 – QUESTIONS CLIENT (Safran) – mise à jour 03/12/2026
+# 03 – QUESTIONS CLIENT (Safran) – mise à jour 08/12/2026
 Questions claires, orientées décision, sans jargon, options A/B. Quand le client répond : décision → 02_ETAT_ACTUEL.md, question supprimée ici.
+08/12 : réponses Novalta → Q7, Q11, Q12, Q13, Q16, Q18, Q19 résolues (voir 02, DÉCISIONS PRISES) ; Q17 rendue à l'équipe (comparer caméra + radar, voir 02, À FAIRE) ; Q4 réduite à l'énergie ; Q25 à Q30 ajoutées.
 
 1. Sur quels critères comparer les architectures de perception ?
    Constat 02/12 : Safran insiste sur coût, masse et consommation.
    A : coût, masse, consommation d'abord, performance ensuite. B : performance d'abord, coût/masse/conso comme plafonds à respecter.
 3. Comment la charge est-elle suspendue ?
    A : un câble par drone, ~10–30 m. B : autre montage (à préciser).
-4. Quel budget masse/énergie pour l'équipement du plateau (capteurs + calculateur) ?
-   Constat : selon l'équipement choisi, de 0,7 kg / 25 W (version légère) à 1,2 kg / 50 W (version radar) ; la fonction de levage réduit ce qui reste disponible.
-   A : nous proposons un budget à partir de capteurs du marché bas coût. B : Safran fixe un plafond (kg, W) une fois la puissance de levage connue.
+4. La fonction perception a-t-elle sa propre batterie, et pour quelle durée de vol ?
+   Constat 08/12 : plafond de 5 kg pour tout le système (capteurs, IMU, batteries, calculateurs). Sans batterie, nos versions légère et radar font 0,7 à 1,2 kg pour 25 à 50 W ; la masse de batterie dépend de la durée de vol.
+   A : batterie dédiée, durée de vol donnée par Safran. B : alimentation par l'essaim (pas de batterie dans les 5 kg).
 5. Où se fait le calcul de la perception ?
    A : centralisé sur une carte embarquée unique (plateau). B : réparti sur chaque drone.
 6. Que sait-on de la liaison radio entre drones ?
    A : nous prenons une hypothèse standard (quelques Mb/s, < 50 ms). B : Safran fournit ses valeurs.
-7. Le cas incendie implique la fumée : faut-il aussi couvrir la nuit ?
-   A : jour + fumée d'abord. B : jour, nuit et fumée dès le départ (caméra thermique conservée, coût en plus).
 8. Quelle phase de mission est prioritaire ?
    A : croisière/transport. B : approche et dépose.
 9. Le rayon d'orbite de 10 m est-il imposé ?
-   Constat : à 10 m, chaque drone encaisse ~14 g en permanence et 5–7 kN à l'attache ; à 20–30 m, 7–11 g et 3–5 kN.
+   Constat : à 10 m, chaque drone encaisse ~14 g en permanence et 5–7 kN à l'attache ; à 20–30 m, 7–11 g et 3–5 kN. Lié à Q27.
    A : 10 m imposé. B : 20–30 m acceptable.
 10. Quelle puissance de propulsion par drone est envisagée (levage compris) ?
    Constat : ~20 kW par drone à 50 km/h avec 10 m de rayon, ~15 kW avec 20–30 m.
    A : ~15–20 kW par drone est réaliste. B : puissance plus faible → réduire charge, vitesse ou passer à 4 drones.
-11. Les 20 Hz minimum s'entendent-ils pour chaque obstacle suivi ?
-   Constat : chaque obstacle n'est mis à jour que 3 à 16 fois par seconde.
-   A : oui, par obstacle → radar plus rapide ou capteur en plus. B : non, fréquence du capteur suffit.
-12. Que doit-on protéger des collisions ?
-   Constat : drones et câbles volent jusqu'à ~13 m du centre ; nous protégeons un cylindre de 18 m de rayon.
-   A : tout l'ensemble (drones, câbles, charge). B : la charge seule (moins de fausses alarmes, drones non couverts).
-13. Faut-il voir sur les côtés et à l'arrière ?
-   Constat : 3 capteurs vers l'avant = 28 % de l'horizon.
-   A : l'avant suffit. B : couverture latérale (4e capteur ou LiDAR 360° type Airy, +masse, +W, +coût).
 14. Quelle précision de cap pour la charge ?
    Constat : 3–4° avec GPS + boussole simples → obstacle décalé de 5–7 m à 100 m.
    A : accepter (léger, bon marché). B : cap précis (GPS bi-antenne ou meilleure centrale, coût et masse en plus).
 15. À quoi s'applique l'ordre de grandeur « 1 k€ » cité en réunion ?
    A : coût cible de l'équipement de perception (capteurs + calculateur). B : coût cible d'un drone complet (la perception n'en est qu'une fraction).
-16. La vitesse de 50 km/h est-elle imposée ?
-   Constat 02/12 : « les capteurs et les algos déterminent la vitesse ».
-   A : 50 km/h imposé → on dimensionne les capteurs pour tenir. B : vitesse = résultat → on donne la vitesse max sûre pour chaque architecture.
-17. Quelle base retenir pour l'équipement de perception ?
-   Constat 03/12 : version légère (LiDAR Airy + caméra) 0,7 kg, 25 W, 1,3 k€, voit les lignes à ~130 m de jour mais ~50 m dans la fumée et pas la nuit ; version radar 1,2 kg, 50 W, plus chère, voit les lignes à ~115 m même dans la fumée. Lié à Q7, Q13, Q15.
-   A : version légère (bas coût, jour). B : version radar (fumée, incendie).
-18. À quelle vitesse l'essaim chargé peut-il freiner ?
-   Constat 03/12 : c'est l'un des paramètres qui pèsent le plus sur la vitesse max sûre (entre 1 et 2 m/s², la version légère passe de 44 à 60 km/h).
-   A : Safran donne un ordre de grandeur. B : nous gardons 1,5 m/s² et présentons plusieurs valeurs.
-19. Dans quelle fumée l'essaim doit-il voler ?
-   Constat 03/12 : en fumée dense, la version légère voit deux fois moins loin (61 → 31 km/h), la version radar presque pas affectée.
-   A : près du panache, avec une visibilité donnée par Safran. B : panache contourné, fumée légère seulement.
 20. Le calculateur le plus puissant (AGX Orin) est-il aussi écarté ?
    Constat 03/12 : l'Orin NX est écarté ; certaines architectures demandent plus de calcul qu'un Orin Nano.
    A : oui, tout doit tenir sur une carte de type Orin Nano ou Qualcomm. B : non, si le budget le permet.
@@ -64,3 +42,21 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 24. Faut-il évaluer la localisation par caméras ou LiDAR (VIO, LIO) en plus de la détection d'obstacles ?
    Constat 14/12 : le sujet cite SLAM / VIO ; le simulateur localise la charge par IMU + GNSS + magnétomètre ; VIO, LIO et carte d'occupation pas encore simulés (prévus : odométrie avec dérive dans MATLAB, OpenVINS / FAST-LIO2 sur données AirSim).
    A : oui → étude VIO / LIO (balancement, fumée, perte GNSS), au détriment du temps sur la détection. B : non → GNSS supposé disponible, effort sur la détection d'obstacles.
+25. À quelle distance de la charge faut-il identifier un obstacle ?
+   Constat 08/12 : Novalta fixe 30 m minimum puis, charge au centre du cylindre de 10 m de rayon, écrit 35 m. 30 m comptés depuis le bord du cylindre donnent 40 m depuis la charge.
+   A : 40 m de la charge (30 m depuis le bord du volume). B : 35 m de la charge (préciser d'où viennent les 5 m).
+26. Dans quel sens lire le champ vertical [+10° ; −30°] ?
+   Constat 08/12 : Novalta précise « z orienté vers le bas », ce qui peut inverser le sens.
+   A : 10° vers le haut, 30° vers le bas (sol, pylônes sous l'essaim). B : 10° vers le bas, 30° vers le haut.
+27. Le cylindre de 10 m de rayon contient-il l'envergure des drones ?
+   Constat 08/12 : avec une orbite de 10 m et ~3 m de demi-envergure, les bouts d'aile passent à ~13 m du centre. Lié à Q9.
+   A : oui → orbite réduite à ~7 m. B : non → volume réel ~13 m de rayon.
+28. Le délai entre l'identification et le début du freinage (décision, guidage) est-il compris dans les 4 s ?
+   Constat 08/12 : s'arrêter en 4 s depuis 50 km/h demande ~3,5 m/s² et ~28 m (les 27,5 m de Novalta). Les 30 m laissent ~2 m, soit ~0,15 s, entre identification et freinage.
+   A : oui → le guidage doit réagir en moins de 0,15 s. B : non → ajouter vitesse × délai (1 s → ~14 m de plus).
+29. Quelle résolution minimale faut-il pour identifier un arbre ou un pylône à 40 m ?
+   Constat 09/12 : notre hypothèse est 20 pixels sur l'objet (arbre 0,5 m, pylône 0,6 m), soit 3 caméras à 45° pour couvrir ±60° ; à 18 px, l'identification passe sous les 40 m requis.
+   A : Novalta donne un ordre de grandeur (pixels ou centimètres par pixel). B : nous gardons 20 px et présentons la sensibilité.
+30. L'identification doit-elle couvrir tout le champ de 120°, ou la détection suffit-elle sur les côtés ?
+   Constat 09/12 : identifier sur 120° impose 3 caméras ; une caméra dans l'axe suffit si les côtés n'ont besoin que de la détection (LiDAR).
+   A : identification sur 120°. B : identification dans l'axe, détection seule sur les côtés.
