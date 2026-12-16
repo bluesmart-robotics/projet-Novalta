@@ -8,7 +8,7 @@ function R = run_perception_scenario(cfg)
 %     cap (route, 0 = Est), T (durée, 30), nav (1 : pose du plateau estimée par IMU + GNSS ;
 %     0 : pose vraie), arch ('C'), lidar360 (0 : LiDAR 360° sous le
 %     plateau en option), filter ('cv' | 'imm'), assoc ('gnn' | 'jpda'),
-%     mode ('central' | 'decentral'), seed (7), figures (true),
+%     mode ('central' | 'decentral'), seed (7), figures (true), confirm ([] : [3 5] de run_tracker),
 %     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre)
 %   R : PF (plateau), nav (pose estimée), world, S, D (détections, avec classe si caméra), TR (pistes),
 %       TI (identité par piste), M (métriques), I (identification des menaces), figs
@@ -48,6 +48,7 @@ env = collision_envelope(PF);
 o = struct('filter', cfg.filter, 'assoc', cfg.assoc, 'mode', cfg.mode, 'z_min', env.z_bas - 3, 'r_max', 250, ...
     'center', @(t) platform_state(PF, t), 't1', cfg.T);
 if ~isempty(cfg.window), o.t0 = cfg.window(1); o.t1 = cfg.window(2); end   % suivi sur une fenêtre
+if isfield(cfg, 'confirm') && ~isempty(cfg.confirm), o.confirm = cfg.confirm; end   % logique de confirmation M/N du pisteur (run_tracker opt.confirm, défaut [3 5])
 tic; TR = run_tracker(D, o);
 if cfg.verbose, fprintf('[%s] suivi (%s/%s/%s) en %.1f s, %.0f groupes / pas en moyenne\n', cfg.name, cfg.filter, cfg.assoc, cfg.mode, toc, mean(TR.n_clusters)); end
 % 4b. Fusion d'identité par piste (identifier_pistes) puis identification des menaces
