@@ -32,9 +32,12 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 09/12 : choix d'architecture sur l'exigence 40 m (`docs/choix_architecture_40m.md`) : base proposée LiDAR Airy + 3 caméras RPi GS 6 mm (2 types, ±67°) ; banc `camera_benchmark` : pylône 48,7 m / 2,26 s, drone 100,3 m / 4,84 s, 12/12 menaces vues ; 0,76 kg / 31 W / 1,95 k€ avec Orin NX (défaut du composeur) [RK].
 - 09/12 : modèle d'identification (`docs/identification.md`) : classe observée par détection caméra selon les pixels sur l'objet (hyp. 20 px pour 0,9, H80–H84), fusion d'identité par groupe et par piste (Bayes), métriques d'identification par menace ; scénario forêt : 8/11 menaces identifiées à ≥ 40 m, 4/11 avec mauvaise classe confirmée (cause : association piste–groupe en forêt dense) ; `test_identification` 5/5 [RK].
 - 14/12 : deck soutenance 3 « algorithmes » (13 slides + notes) : modèles capteurs, sources des formules, Sensor Fusion Toolbox (GNN/JPDA/IMM, réglages vs défauts), vue multi-capteurs (VIO/LIO non simulés, Q24) ; hors repo (`soutenance3/`) [ML].
+- 16/12 : guide de démo réunion `docs/demo_reunion_algorithmes.md` : déroulé 30 min, blocs Simulink et appels MATLAB à montrer (TB / maison), chiffres à citer, préparation ; non testé (pas de MATLAB) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
 - Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30.
+
+- Préparer la réunion Novalta (focus algorithmes) : répétition complète sous MATLAB du guide `docs/demo_reunion_algorithmes.md` [ML].
 
 ## À FAIRE
 Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [RK] dans la PR.
@@ -86,3 +89,4 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [R
   - masse du système complet (capteurs, IMU, batteries, calculateurs) < 5 kg ;
   - livrables : principe de chaque type de capteur retenu, coût / masse / conso de chaque solution ; étudier aussi caméra + radar.
 - 16/12 (Novalta, rapporté par [ML]) : simulation simplifiée, un seul scénario : l'essaim traverse une forêt avec une ligne HT, puis arrive sur le chantier. Cas oiseaux, incendie / fumée, nuit retirés de l'étude (gardés en option dans le simulateur, non évalués).
+- 16/12 (équipe) : prochaine réunion Novalta centrée sur les algorithmes et les blocs MATLAB / Simulink utilisés ; présentation en direct du simulateur pour montrer et expliquer ce qui est fait.
