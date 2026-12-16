@@ -23,8 +23,14 @@ switch upper(nom)
         % Scénario unique : même départ, même altitude et même ligne HT que S2 (x = 400 m),
         % puis le plateau continue jusqu'au chantier de la clairière (x = 700 m) : grue dont la
         % flèche coupe la route (menace), bâtiment, engins (sous la trajectoire). Jour, sans fumée.
+        % Ajout [RK] 16/12 : un grand arbre en lisière (46 m, hyp.) dépasse la canopée sur la route,
+        % pour évaluer l'identification « arbre » exigée par Novalta (les autres arbres sont sous
+        % la tranche de vol).
         ALTITUDE = 51.8; DEPART = [100; 0]; DUREE = 48;
-        cfg = struct('name', 'SU_foret_chantier', 'env', 'foret_chantier', 'objects', [], ...
+        w0 = init_world('foret_chantier');
+        arbre = make_obstacle('grand_arbre', 'terrain_arbre', 'cyl', 'p', [560; -6; terrain_height(560, -6, w0)], ...
+            'r', 3, 'h', 46);
+        cfg = struct('name', 'SU_foret_chantier', 'env', 'foret_chantier', 'objects', arbre, ...
             'center', DEPART, 'h', ALTITUDE, 'T', DUREE, 'filter', 'cv');
     case 'S2'
         % Le plateau traverse la forêt à une altitude qui coupe la ligne HT (conducteurs ~52 m,

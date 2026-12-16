@@ -31,13 +31,14 @@ function [T, Ts] = lidar_benchmark(varargin)
 %   Options : 'lidars' (tous les lidar_rs_* du catalogue ; 'aucun'), 'radars' ({} : aucun ;
 %   'tous' : tous les radar_* du tableau ; {'radar_ars548', ...}), 'cameras' ({} : aucune ; 'tous' :
 %   toutes les caméras et tous les télémètres de la feuille « Caméras » ; {'cam_rpi_gs16', ...}),
-%   'scenarios' ({'S2', 'S3', 'S3b'}),
+%   'scenarios' ({'SU'} : scénario unique Novalta 16/12, exigences().scenario ; anciens :
+%   {'S2', 'S3', 'S3b'}),
 %   'ref' ({'C', 'B'} ; toute architecture de sensor_architecture, mixtes et '+' compris),
 %   'smoke' (0 : fumée globale des scénarios), 'beam_div' (NaN : valeur du catalogue ;
 %   1e-3 : 1 mrad), 'nom' ('lidar_benchmark' : dossier evaluation\<nom>\ et préfixe des
 %   fichiers), 'save' (true : *.csv et figure), 'figures' (true), 'verbose' (true)
 %   T  : une ligne par (scénario, menace, capteur) ; Ts : synthèse par capteur.
-o = struct('lidars', {{}}, 'radars', {{}}, 'cameras', {{}}, 'scenarios', {{'S2', 'S3', 'S3b'}}, 'ref', {{'C', 'B'}}, ...
+o = struct('lidars', {{}}, 'radars', {{}}, 'cameras', {{}}, 'scenarios', {{exigences().scenario}}, 'ref', {{'C', 'B'}}, ...
     'smoke', 0, 'beam_div', NaN, 'nom', 'lidar_benchmark', 'save', true, 'figures', true, 'verbose', true);
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k + 1}; end
 C = sensor_catalog();
@@ -136,7 +137,10 @@ for a = 1:numel(noms)
     end
     ligne.menaces_vues = string(sprintf('%d/%d', nnz(isfinite(r.t_det)), height(r)));
     ligne.preavis_min_s = min(r.preavis_max);
-    ligne.ok_preavis_2s2 = all(r.preavis_max >= 30/(50/3.6));
+    ligne.ok_preavis_2s2 = all(r.preavis_max >= 30/(50/3.6));      % ancienne exigence (30 m à 50 km/h)
+    E = exigences();
+    ligne.ok_preavis = all(r.preavis_max >= E.t_preavis);           % Novalta 08/12 (≈ 2,2 s, latence comprise)
+    ligne.ok_d40 = all(r.d_det >= E.d_id);                          % 1re détection à >= 40 m de la charge
     Ts = [Ts; ligne]; %#ok<AGROW>
 end
 if o.verbose

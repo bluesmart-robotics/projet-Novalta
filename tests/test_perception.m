@@ -94,7 +94,7 @@ tc.verifyEqual(B.platform_mass, 1.2*m, 'RelTol', 1e-12);
 B1 = sensor_budget('B', 1, false);
 tc.verifyEqual(B1.platform_mass - B.platform_mass, 1.2*C.lidar_mid360.mass, 'RelTol', 1e-9);
 % secteurs fixes vers l'avant : C (radar 100°) voit moins de 30 % de l'horizon à 20 Hz
-tc.verifyLessThan(sensor_budget('C', 0, false).az_coverage, 0.3);
+tc.verifyLessThan(sensor_budget('C', 0, false, 'ancien').az_coverage, 0.3);
 end
 
 % ----------------------------------------------------------------- plateau porte-capteurs
@@ -257,18 +257,19 @@ tc.verifyError(@() sensor_architecture('C+capteur_inconnu'), 'sensor_architectur
 end
 
 function testProposedLidarArchitectures(tc)
-% Architectures LiDAR L1 à L4 (docs\architectures_lidar.md) : géométrie des champs et coût
+% Architectures LiDAR L1 à L4 (docs\architectures_lidar.md) : géométrie des champs et coût,
+% avec les anciennes exigences (tranche de vol vue à 100 m, 20 Hz) pour lesquelles elles ont été conçues
 C = sensor_catalog();
-L1 = sensor_budget('L1', 0, false);
+L1 = sensor_budget('L1', 0, false, 'ancien');
 tc.verifyEqual(L1.el_front, [-21 21], 'AbsTol', 0.3);          % 2 x 25° empilés (+8,5 / -8,5°)
 tc.verifyFalse(L1.el_front_gap);
 tc.verifyEqual(L1.rate_band, 20);                                % recouvrement : 2 x 10 Hz
 tc.verifyEqual(L1.az_coverage, 1/3, 'AbsTol', 0.01);
-tc.verifyEqual(L1.cost_eur, 2*C.lidar_rs_m1p.price_eur + C.cpu_orin_nx.price_eur, 'RelTol', 1e-12);
-tc.verifyEqual(sensor_budget('L3', 0, false).rate_band, 10);     % EM4 seul devant : 10 Hz
+tc.verifyEqual(L1.cost_eur, 2*C.lidar_rs_m1p.price_eur + C.(sensor_architecture('L1').computer).price_eur, 'RelTol', 1e-12);
+tc.verifyEqual(sensor_budget('L3', 0, false, 'ancien').rate_band, 10);     % EM4 seul devant : 10 Hz
 tc.verifyGreaterThan(sensor_budget('L3', 0, false).az_coverage_all, 0.8);   % flancs vus
 tc.verifyEqual(sensor_budget('L4', 0, false).az_coverage_all, 1);           % Fairy 360°
-tc.verifyGreaterThanOrEqual(sensor_budget('L2', 0, false).rate_band, 40);   % radar + 2 EMX
+tc.verifyGreaterThanOrEqual(sensor_budget('L2', 0, false, 'ancien').rate_band, 40);   % radar + 2 EMX
 end
 
 function testSensorBudgetCost(tc)
@@ -276,9 +277,10 @@ function testSensorBudgetCost(tc)
 C = sensor_catalog();
 B = sensor_budget('C', 0, false);
 tc.verifyEqual(B.cost_eur, C.radar_77g.price_eur + C.cam_tele.price_eur + C.cam_thermal.price_eur + ...
-    C.cpu_orin_nx.price_eur, 'RelTol', 1e-12);
+    C.(sensor_architecture('C').computer).price_eur, 'RelTol', 1e-12);
 B1 = sensor_budget('C+lidar_rs_m1p', 0, false);
-tc.verifyEqual(B1.cost_eur - B.cost_eur, C.lidar_rs_m1p.price_eur, 'RelTol', 1e-9);
+cpu = @(a) C.(sensor_architecture(a).computer).price_eur;          % le calculateur suit la charge (choisir_calculateur)
+tc.verifyEqual(B1.cost_eur - B.cost_eur, C.lidar_rs_m1p.price_eur + cpu('C+lidar_rs_m1p') - cpu('C'), 'RelTol', 1e-9);
 tc.verifyTrue(isnan(sensor_budget('LIDAR_RS_E2', 0, false).cost_eur));          % prix non publié
 end
 
@@ -396,11 +398,12 @@ function testRealRadarBudget(tc)
 % EchoFlight : +25 W au moins ; MR72 plus léger que le radar générique ; exigence 20 Hz : un
 % radar seul sous 20 Hz ne compte pas dans la portée « utile » ; coût = prix du tableau ;
 % R1 (MR72 sur les côtés) voit plus d'horizon que C
-b = @(a) sensor_budget(a, 0, false);
+b = @(a) sensor_budget(a, 0, false, 'ancien');     % exigence 20 Hz (avant Novalta 08/12)
 C = sensor_catalog();
 tc.verifyGreaterThan(b('C_ECHOFLIGHT').platform_power, b('C').platform_power + 25);
 tc.verifyLessThan(b('C_MR72').platform_mass, b('C').platform_mass);
 tc.verifyTrue(b('RADAR_ARS548').rate_ok(1));
+tc.verifyTrue(sensor_budget('RADAR_ECHOFLIGHT', 0, false).rate_ok(1));   % Novalta 08/12 : 5 Hz suffisent
 tc.verifyFalse(b('RADAR_ECHOFLIGHT').rate_ok(1));     % 10 Hz seul (dans C, les caméras complètent la tranche)
 tc.verifyFalse(b('RADAR_MR72').rate_ok(1));
 tc.verifyEqual(b('C_ARS548').cost_eur - b('C').cost_eur, C.radar_ars548.price_eur - C.radar_77g.price_eur, 'AbsTol', 1e-6);

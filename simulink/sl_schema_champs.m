@@ -16,9 +16,11 @@ function varargout = sl_schema_champs(cible, opt)
 %   Le schéma montre, dans le repère du plateau (x avant, y à gauche, z en haut) :
 %     - la vue de dessus (plan horizontal, avant en haut) et la vue de côté (plan vertical de
 %       l'axe de vol, avant à droite) : secteurs vus par chaque capteur, rayon = portée sur une
-%       ligne électrique (échelle en racine carrée), cercles de 30 m (exigence) et 100 m (cible) ;
+%       ligne électrique (échelle en racine carrée), cercles de 40 m (exigence Novalta 08/12 :
+%       identification à 30 m du bord du volume) et 100 m (information) ;
 %     - la carte de toutes les directions (azimut × site) : champ de chaque capteur, angles
-%       morts en gris, section de l'enveloppe à protéger vue à 30 m et à 100 m ;
+%       morts en gris, champ exigé (H ±60°, V -30° / +10°), section du volume protégé
+%       (R 10 m, H 15 m) vue à 40 m et à 100 m ; valeurs : exigences ;
 %     - le montage sur le plateau en 3D (position et orientation de chaque capteur) ;
 %     - la liste des capteurs avec leurs angles, leur champ et leur portée.
 
@@ -78,7 +80,9 @@ end
 function dessiner(fig, A, titre)
 cap = sl_capteurs_3d(A, [0 0 0]);
 n = numel(cap);
-env = struct('marge', 18, 'haut', 6.2, 'bas', -5.4);
+E = exigences();
+env = struct('marge', E.R_vol, 'haut', E.H_vol/2, 'bas', -E.H_vol/2, 'd', [E.d_id 100], ...
+    'champ_az', E.champ_az, 'champ_el', E.champ_el);
 annotation(fig, 'textbox', [0.01 0.955 0.98 0.045], 'String', sprintf( ...
     'Champs de vue des capteurs · %s · %d capteur%s', titre, n, pluriel(n)), 'EdgeColor', 'none', ...
     'FontSize', 16, 'FontWeight', 'bold', 'Interpreter', 'none', 'VerticalAlignment', 'middle');
@@ -117,11 +121,11 @@ hold(ax, 'on');
 axis(ax, 'equal'); axis(ax, 'off');
 rmax = sqrt(200);
 places = zeros(0, 2);                        % étiquettes déjà posées [angle rayon]
-for p = [10 30 100 200]
+for p = [10 40 100 200]
     a = linspace(0, 360, 361);
     q = sqrt(p) * [cosd(a); sind(a)];
     switch p
-        case 30,  st = {'--', [0.80 0.15 0.15], 1.1};
+        case 40,  st = {'--', [0.80 0.15 0.15], 1.1};
         case 100, st = {'--', [0.10 0.55 0.25], 1.1};
         otherwise, st = {':', [0.6 0.6 0.6], 0.8};
     end
@@ -242,15 +246,21 @@ for k = 1:n
     plot(ax, NaN, NaN, 's', 'MarkerSize', 10, 'MarkerFaceColor', cap(k).couleur, ...
         'MarkerEdgeColor', 'none', 'DisplayName', nom(cap(k)));
 end
-% section de l'enveloppe vue à 30 m et à 100 m
+% champ exigé (Novalta 08/12) et part vue
+ca = env.champ_az; ce = env.champ_el;
+plot(ax, [ca(1) ca(2) ca(2) ca(1) ca(1)], [ce(1) ce(1) ce(2) ce(2) ce(1)], '-', 'Color', [0.1 0.1 0.1], ...
+    'LineWidth', 1.8, 'DisplayName', sprintf('champ exigé (H %+g/%+g°, V %+g/%+g°)', ca, ce));
+dans_champ = AZ >= ca(1) & AZ <= ca(2) & EL >= ce(1) & EL <= ce(2);
+st.champ = mean(U(dans_champ));
+% section du volume protégé vue à 40 m et à 100 m
 st.env = zeros(1, 2);
-dd = [30 100];
+dd = env.d;
 cols = {[0.80 0.15 0.15], [0.10 0.55 0.25]};
 for i = 1:2
     d = dd(i);
     a = atand(env.marge / d); h = atand(env.haut / d); b = atand(env.bas / d);
     plot(ax, [a -a -a a a], [b b h h b], '--', 'Color', cols{i}, 'LineWidth', 1.6, ...
-        'DisplayName', sprintf('enveloppe (±%g m × %g à +%g m) vue à %d m', env.marge, env.bas, env.haut, d));
+        'DisplayName', sprintf('volume protégé (±%g m × %g à +%g m) vu à %d m', env.marge, env.bas, env.haut, d));
     dedans = abs(AZ) <= a & EL >= b & EL <= h;
     portee = arrayfun(@(c) c.s.range(3), cap) >= d;
     vu = any(M(:, :, portee), 3);
@@ -308,8 +318,9 @@ l = {'Couverture', ...
     sprintf('sphère vue : %s %%', pct(st.sphere)), ...
     sprintf('horizon vu : %s %%', pct(st.horizon)), ...
     sprintf('dessous vu : %s', oui{st.dessous + 1}), ...
-    'enveloppe vue par des capteurs', 'qui voient une ligne jusque-là :', ...
-    sprintf('  à 30 m : %s %%   ·   à 100 m : %s %%', pct(st.env(1)), pct(st.env(2)))};
+    sprintf('champ exigé vu : %s %%', pct(st.champ)), ...
+    'volume protégé vu par des capteurs', 'qui voient une ligne jusque-là :', ...
+    sprintf('  à 40 m : %s %%   ·   à 100 m : %s %%', pct(st.env(1)), pct(st.env(2)))};
 h = text(ax, 0, 0.02, l, 'FontSize', 10, 'VerticalAlignment', 'bottom', 'Color', [0.15 0.15 0.15]);
 h.String{1} = '\bfCouverture\rm';
 hold(ax, 'off');

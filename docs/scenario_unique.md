@@ -23,6 +23,9 @@ R = run_perception_scenario(scenario_config('SU', 'arch', 'V1', 'figures', false
 | – mât de grue | x = 715 m, y = 18 m, 48 m de haut | quasi-collision (18 m du trajet) |
 | – bâtiment | 20 × 12 × 15 m, x = 690 m, y = −25 m | sous la trajectoire : à identifier, pas d'alerte |
 | – pelleteuse, camion (2 m/s) | près de x = 700 m | sous la trajectoire |
+| Grand arbre (ajout [RK] 16/12) | x = 560 m, y = −6 m, 46 m de haut, rayon 3 m | **menace** : seul arbre qui dépasse la canopée sur la route (identification « arbre » exigée) |
+
+Menaces (entrée dans le volume R 10 m × H 15 m) : 3 conducteurs (~20,6 s), grand arbre (32,3 s), flèche de grue (43,6 s). Résultats : `docs/choix_architecture_40m.md` § 8 bis, `docs/identification.md` § 6 bis.
 
 Pas de panache de fumée (`world.smoke_zones` vide). Code : `init/init_world.m` (environnement `foret_chantier`), `scenarios/scenario_config.m` (cas `SU`), `scenarios/run_SU.m`, test `testScenarioUniqueWorld`.
 

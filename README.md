@@ -11,7 +11,10 @@ La chaîne simulée :
 3. localisation du plateau (IMU + magnétomètre + GNSS, filtre de Kalman étendu) ;
 4. détections des capteurs de perception (modèles interchangeables) ;
 5. regroupement, suivi multi-obstacles ;
-6. risque de collision (temps avant collision) et métriques par rapport aux exigences : détection à 30 m ou plus (cible 100 m), 20 Hz ou plus, temps d'alerte.
+6. identification des obstacles (classe par caméra, guidée par le LiDAR, fusionnée dans le pisteur) ;
+7. risque de collision (temps avant le volume protégé) et métriques par rapport aux exigences Novalta (08/12, `init/exigences.m`) : identification à 40 m de la charge (30 m du bord du volume R 10 m × H 15 m), 5 Hz minimum (cible 10 Hz), préavis ≥ 2,2 s, système < 5 kg.
+
+**Scénario de référence depuis le 16/12** : scénario unique Novalta, `scenario_config('SU')` (forêt traversée par une ligne HT, puis arrivée sur le chantier). S2, S3, S3b restent disponibles en option.
 
 Configuration requise : MATLAB R2026b et Sensor Fusion and Tracking Toolbox.
 
@@ -24,12 +27,16 @@ Configuration requise : MATLAB R2026b et Sensor Fusion and Tracking Toolbox.
 ```matlab
 startup_sim
 run_SU                      % SCÉNARIO UNIQUE (16/12) : forêt + ligne HT, puis chantier (docs\scenario_unique.md)
+R = run_perception_scenario(scenario_config('SU', 'arch', 'V8'))   % scénario unique Novalta, base V8 (Airy + 3 caméras)
+identification_benchmark    % identification des menaces sur SU (V8, V8_AXE, V1 ; 3 méthodes de fusion)
+sensor_budget({'V1', 'V8', 'V8_AXE', 'C_ARS548'})   % masse système (< 5 kg), champ exigé, préavis par classe
+exigences                   % toutes les exigences Novalta (une seule source)
 run_S2_pylone               % ligne HT et pylône en croisière (forêt)
 run_S3_intrus               % drone tiers lent en route de collision (montagne)
 run_S3b_oiseaux             % vol de goélands (mer)
 sensor_budget('C')          % masse / puissance / coût / couverture du plateau ; sensor_budget('all') : A–D, L1–L4, C_ARS548, R1–R4
 plot_architecture_fov({'C', 'L1', 'L2', 'L3', 'L4'})   % champs de vue des architectures (dessus + profil)
-lidar_benchmark             % compare les 17 LiDAR RoboSense du tableau sur S2, S3, S3b (sans toolbox)
+lidar_benchmark             % compare les 17 LiDAR RoboSense du tableau sur SU (option 'scenarios', {'S2', 'S3', 'S3b'}) (sans toolbox)
 radar_benchmark             % idem pour les 6 radars du tableau (ARS 548, DRVEGRD 152 / 169, MR72, IWR6843, EchoFlight)
 run_mc_campaign('capteurs')  % Monte-Carlo variantes de C (relancer jusqu'à « RESTANT 0 »), puis mc_summary('capteurs')
 run_mc_campaign('radars')    % C avec chaque radar réel, puis mc_summary('radars') ; 'mixtes' : R1–R4
