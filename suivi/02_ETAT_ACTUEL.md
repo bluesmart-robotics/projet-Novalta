@@ -36,6 +36,7 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
 - 16/12 : `docs/principe_capteurs.md` : principe radar (FMCW, 24 / 60 / 77–79 GHz), LiDAR (rotatif, dôme, MEMS, SPAD, flash), caméra (pixels sur l'objet, stéréo, global shutter) ; coût / masse / conso par solution [ML].
 - 16/12 : `docs/archi_camera_radar.md` (papier) : caméra 120° 1,6 Mpx n'identifie pas à 40 m (≈ 10 px sur un pylône, hyp. 20 px) ; archis CR0–CR2 (CR1 = ARS 548 + 3 × GS 6 mm ≈ 1,2 kg / 40 W / 2,8 k€ contre 0,69 kg / 23 W / 1,42 k€ base LiDAR) ; état de l'art fusion (objet, détection type CenterFusion, BEV) ; Q31 [ML].
 - 16/12 : `docs/charge_calcul.md` (P4, papier) : la détection d'objets sur image domine ; Orin Nano possible avec YOLOv8n INT8 ou fenêtres guidées par le LiDAR ; pas de réduction à 640 px sans recalcul ; « SED » non identifiée (Q32) [ML].
+- 16/12 : calculs MATLAB (S2, `main` fd3a152) : CR1 1,27 kg / 49 W / 3,3 k€, alerte à temps 3/3 conducteurs ; base Airy + 3 × GS 6 mm 0,91 kg / 37 W / 1,95 k€, 1/3 seulement (93 / 39 / 26 m), 5 fausses alertes ; 0/3 conducteurs identifiés (déduits des pylônes) ; « 8/11 à 40 m » non retrouvé sur S2 ; guide de démo : toutes les commandes OK, `tester_blocs(false)` 56/56 ; `scenario_config` ignore 'figures' ; bilan CR2 choisit un Orin Nano (règle incohérente) [ML].
 - 16/12 : ménage : doublon `docs/plateau_capteurs-1.md` supprimé ; README (racine, liste des docs) [ML].
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
@@ -57,7 +58,8 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]) ; à valider par [R
   - porte de Mahalanobis et classe dans l'association (corriger les 4 mauvaises identités), classification guidée par le LiDAR avec budget par trame ; bloc Simulink (prévenir l'autre avant `perception_charge_lib.slx`) [RK] ;
   - images de segmentation AirSim du scénario unique (forêt + ligne HT + chantier) pour entraîner / tester un détecteur type YOLO, matrice de confusion à la place de l'hyp. 20 px (hors repo) [ML].
 - Filtrage sol/végétation (fausses pistes LiDAR en forêt) [RK].
-- Archi caméra + radar : analyse papier faite (`docs/archi_camera_radar.md`) ; reste à lancer `sensor_budget` / `camera_benchmark` / `run_perception_scenario` sur CR1, CR2 et la base LiDAR (commandes § 4), puis sur le scénario unique [ML].
+- Archi caméra + radar : S2 fait ; à refaire sur le scénario unique ; décider en équipe si la base LiDAR reste la référence (1/3 conducteurs alertés à temps) ou si on passe à CR1 / REF + GS 16 mm dans l'axe [ML] [RK].
+- Identification : comprendre l'écart entre « 8/11 à 40 m » (09/12) et S2 du 16/12 ; extraire la classe erronée des conducteurs [RK].
 - P1 suite : remplir la colonne « nouvelle valeur / source » de `docs/hypotheses.md` ; confirmer hyp. sensibles : SER des lignes (radar), « pixels sur cible » (caméras), réflectivités LiDAR, prix manquants (E2, DRVEGRD) [ML].
 - P1 suite : corriger le choix auto du calculateur (Orin NX écarté mais encore retenu, ex. C_ARS548, R3) [RK].
 - P4 suite : mesurer YOLOv8 (TensorRT FP16 / INT8, tuiles pleine résolution) sur une carte Orin Nano si disponible ; remplacer la règle hyp. de `sl_bilan` par un budget en images / s (avec [RK]) ; « SED » : Q32 [ML].

@@ -1,6 +1,6 @@
 # Architecture caméra + radar : analyse et état de l'art
 
-Rédigé le 16/12/2026 [ML]. Demande Novalta du 08/12 : étudier aussi une solution **caméra + radar**, sur la base « C_ARS548 sans la thermique + caméra grand angle 120° », et la comparer à LiDAR + caméras. Analyse **sur papier** : rien n'a été simulé (pas de MATLAB lors de la rédaction). Les commandes à lancer sont au § 4.
+Rédigé le 16/12/2026 [ML]. Demande Novalta du 08/12 : étudier aussi une solution **caméra + radar**, sur la base « C_ARS548 sans la thermique + caméra grand angle 120° », et la comparer à LiDAR + caméras. § 1 et le tableau de tête du § 2 sont sur papier ; les résultats MATLAB du 16/12 sont au § 2.
 
 ---
 
@@ -41,7 +41,37 @@ Calcul papier : capteurs + Orin Nano (0,18 kg / 12 W / ~350 €), + 20 % sur mas
 | | Ne voit pas sous −14° (sol, cimes sous la trajectoire) : à confirmer avec Q26 |
 | | Usage aéroporté de la bande 76–81 GHz à vérifier (`docs/principe_capteurs.md` § 1.2) |
 
-**Lecture provisoire.** Pour un scénario unique de jour, sans fumée, avec identification exigée à 40 m, le radar apporte surtout de la **portée** au-delà du besoin (40 m) au prix de la masse et de la consommation. La caméra fait l'identification dans les deux cas. La base LiDAR reste favorite ; CR1 est la meilleure variante radar à simuler pour le montrer chiffres à l'appui.
+### Résultats MATLAB du 16/12 (S2 forêt + ligne HT, `main` fd3a152, rapport hors repo)
+
+Bilans `sensor_budget` (+20 % d'intégration inclus ; sans marge : 1,06 / 1,52 / 0,76 kg) :
+
+| Archi | Masse | Puissance | Coût | Calculateur choisi |
+|---|---|---|---|---|
+| CR1 | 1,27 kg | 49 W | 3 327 € | Orin NX |
+| CR2 | 1,83 kg | 61 W | 5 054 € | Orin Nano (incohérent : plus de capteurs, plus petit calculateur ; règle à vérifier) |
+| REF (Airy + 3 × GS 6 mm) | 0,91 kg | 37 W | 1 950 € | Orin NX |
+
+Banc de détection sans pisteur (`camera_benchmark`, 3 menaces = les 3 conducteurs HT) :
+
+| Archi | 1re détection | Préavis |
+|---|---|---|
+| CR1 | 116–123 m | 7,1–7,6 s |
+| CR2 | 115–122 m | 7,0–7,5 s |
+| REF | 49–50 m | 2,3–2,4 s |
+
+Chaîne complète avec suivi et identification (`run_perception_scenario`) :
+
+| Archi | Alerte sur les 3 conducteurs | ≥ 2,2 s | Fausses alertes | Conducteurs identifiés |
+|---|---|---|---|---|
+| CR1 | 94–102 m (5,5–6,1 s) | 3/3 | 1 (2,1 / min) | 0/3 (1 mauvaise classe confirmée) |
+| REF | 93 / 39 / 26 m (5,5 / 1,6 / 0,6 s) | **1/3** | 5 (10,7 / min) | 0/3 (3 mauvaises classes confirmées) |
+
+**Lecture.**
+- Sur les câbles HT, le radar fait nettement mieux : préavis ~3 fois plus long sans pisteur, et 3/3 alertes à temps dans la chaîne complète contre 1/3 pour la base LiDAR. La base LiDAR détecte à ~50 m, mais la marge est mangée par la confirmation de piste.
+- Prix : +0,36 kg, +12 W, +1,4 k€ pour CR1 par rapport à REF (bilans ci-dessus).
+- Aucune des deux n'identifie les conducteurs : normal, Novalta demande de les **déduire des pylônes**. L'identification des pylônes et des arbres reste à évaluer sur le scénario unique.
+- Le « 8/11 menaces identifiées à ≥ 40 m » du 09/12 ne se retrouve pas sur S2 : à revoir avec [RK].
+- **À trancher en équipe** : la base LiDAR reste-t-elle la référence, alors qu'elle rate 2 conducteurs sur 3 dans la chaîne complète ? Pistes : CR1, ou REF + caméra télé GS 16 mm dans l'axe (option déjà notée le 09/12).
 
 ---
 
@@ -68,7 +98,7 @@ Sources :
 
 ---
 
-## 4. À lancer dans MATLAB (pas encore fait)
+## 4. Commandes MATLAB (lancées le 16/12)
 
 Les compositions existent déjà sans modifier le code (`sensor_architecture`, syntaxe `capteur@lacet@site`).
 
@@ -78,8 +108,9 @@ CR1  = 'RADAR_ARS548+cam_rpi_gs6@0@-10+cam_rpi_gs6@45@-10+cam_rpi_gs6@-45@-10';
 CR2  = 'CAM_RPI_GS6+radar_ars548@20@0+radar_ars548@-20@0+cam_rpi_gs6@45@-10+cam_rpi_gs6@-45@-10';
 REF  = 'LIDAR_AIRY+cam_rpi_gs6@0@-10+cam_rpi_gs6@45@-10+cam_rpi_gs6@-45@-10';
 sensor_budget(CR1); sensor_budget(CR2); sensor_budget(REF)          % masse, puissance, coût
-camera_benchmark('ref', {CR1, CR2, REF}, 'scenarios', {'S2'})          % 1re détection (à tester)
-R = run_perception_scenario(scenario_config('S2', 'arch', CR1));      % chaîne complète avec identification
+camera_benchmark('ref', {CR1, CR2, REF}, 'scenarios', {'S2'})          % 1re détection
+cfg = scenario_config('S2', 'arch', CR1); cfg.figures = false;          % 'figures' n'est pas accepté par scenario_config
+R = run_perception_scenario(cfg);                                      % chaîne complète avec identification
 ```
 
 Remarque CR2 : la base `CAM_RPI_GS6` place la caméra centrale avec son montage par défaut (pas −10°). Si l'écart compte, ajouter un cas `CR2` dans `init/sensor_architecture.m` (branche + PR).
