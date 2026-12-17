@@ -82,6 +82,8 @@ Source : `suivi/02_ETAT_ACTUEL.md` (PR #1).
 | H39 | Fausses alarmes | `init/lidar_catalog_entry.m` (`far_rate`) | 0,2 | 1/s | hyp. | faible | mesure | |
 | H40 | LiDAR génériques (Mid-360, Avia) : portées par classe, Avia à 20 Hz | `init/sensor_catalog.m` | voir fichier | m ; Hz | hyp. | faible | constructeur | |
 | H41 | Montage des capteurs (toutes familles) : position, site ; aucun masquage par le plateau, les câbles ou les drones | `init/*_catalog_entry.m`, `init/sensor_architecture.m` | frontal −5°, dôme −30°, télé 0° | ° | hyp. | moyen | Safran (Q3) | |
+| H96 | RSim : réflectivité du décor (sol, blocs hors classes Novalta) | `functions/sensors/rsim/export_rsim.m` (`decor_rho`) | 0,2 | – | hyp. | faible (décor écarté des détections par défaut) | mesure | |
+| H97 | RSim : blocs Minecraft ↔ classes Novalta (feuillages et troncs → arbre ; barreaux, chaînes → ligne ; paratonnerre → pylône ; un bloc plein par classe pour les boîtes exportées) | `functions/sensors/rsim/export_rsim.m` (`classes_`) | voir fichier | – | hyp. | moyen (portée selon ρ) | équipe | |
 
 ## 5. Caméras et télémètres
 

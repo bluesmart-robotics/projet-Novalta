@@ -48,6 +48,10 @@ Le simulateur sépare **ce que voit un capteur** (son modèle) de **ce que la ch
 
 `sensor_model_lidar_raycast` suit exactement ce schéma : il tire les rayons de la grille de chaque LiDAR (résolution, nombre de lignes, champ) sur les obstacles et compte les impacts. Les 17 LiDAR du tableau `docs\specs_capteurs_lidar_camera.xlsx` sont déclarés dans le catalogue sous les noms `lidar_rs_<modèle>` (fichier généré par `make_lidar_rs_catalog`). On les monte avec `'LIDAR_RS_EM4'` (seul) ou `'C+lidar_rs_m1p'` (ajout à une architecture). Voir `docs\lidar_robosense.md`.
 
+## Exemple : RSim
+
+`sensor_model_rsim` suit le même schéma, mais les rayons sont lancés par RSim (simulateur Rust compatible AirSim, monde en blocs) : `export_rsim` écrit les mêmes grilles, portées et bruits dans le `settings.json` de RSim, et `scenario_config(..., 'lidar_model', 'sensor_model_rsim')` bascule tous les LiDAR du tableau. Le contexte `ctx` porte pour cela la pose du plateau (`pp`, `Rbw`) et le montage (`mount`, `mount_index`). Voir `docs\rsim.md`.
+
 ## Vérifier
 
 `run_all_tests` contient un test qui branche un modèle de démonstration (`testCustomSensorModelIsUsed`). Pour un nouveau modèle, le plus simple est de copier `testDetectionsOfASingleObjectAreUnbiased` (un mât devant le plateau, les détections doivent tomber sur sa surface).

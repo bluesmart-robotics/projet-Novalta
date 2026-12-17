@@ -42,6 +42,8 @@ run_mc_campaign('capteurs')  % Monte-Carlo variantes de C (relancer jusqu'à « 
 run_mc_campaign('radars')    % C avec chaque radar réel, puis mc_summary('radars') ; 'mixtes' : R1–R4
 run_mc_campaign('algos')     % GNN/JPDA, CV/IMM, centralisé/décentralisé, puis mc_summary('algos')
 export_synthese_client      % chiffres de la présentation client (evaluation\synthese_client.json)
+export_rsim('V8')           % LiDAR de V8 vers RSim (simulateur Rust léger, API AirSim) : docs\rsim.md
+compare_rsim('export')      % concordance des impacts LiDAR MATLAB / RSim (puis compare_rsim() avec RSim lancé)
 run_all_tests               % tests unitaires et de bout en bout
 ```
 
@@ -65,6 +67,7 @@ matlab -batch "startup_sim; run_S2_pylone"
 | Tester un radar réel | `'RADAR_ARS548'` (radar seul), `'C_ARS548'` (C avec ce radar à la place du radar générique), `'C_ARS548+radar_mr72@90+radar_mr72@-90'` (composition : `capteur@lacet@site` en degrés, radars et LiDAR mélangés possibles). |
 | Jouer une architecture radar / mixte | `scenario_config('S2', 'arch', 'R1')` : R1 (ARS 548 + 2 MR72 sur les flancs), R2 (2 ARS 548 empilés), R3 (ARS 548 + 2 EMX), R4 (ARS 548 + EchoFlight). Campagne : `run_mc_campaign('mixtes')` ; liste modifiable dans `init\radar_variants.m`. |
 | Brancher un modèle réaliste de LiDAR ou de caméra | Champ `model` du capteur dans `sensor_catalog` (voir `docs\brancher_modele_capteur.md`). |
+| Simuler les LiDAR à grille dans RSim (monde en blocs) | `export_rsim(ARCH)`, lancer RSim, puis `scenario_config(..., 'lidar_model', 'sensor_model_rsim')` (voir `docs\rsim.md`). |
 | Une nouvelle architecture, l'orientation des capteurs | Ajouter un cas dans `init\sensor_architecture.m` (montage dans le repère du plateau). |
 | Ajouter un LiDAR 360° sous le plateau | `scenario_config('S2', 'lidar360', 1)` (option). |
 | La trajectoire, la vitesse du plateau | `init_platform('p0', [x; y; z], 'V', 13.9, 'cap', 0)` ; dans un scénario : `cfg.center`, `cfg.h`, `cfg.V`, `cfg.cap`. |
@@ -102,8 +105,8 @@ projet-novalta\
 │                    radar_benchmark (+ radar_benchmark\), plot_architecture_fov ;
 │                    figures\ (seulement l'architecture C) ;
 │                    mc\ (Monte-Carlo, *_synthese.csv ; radars\, radars_detection\, mixtes\)
-├── tests\           test_perception, run_all_tests
-├── docs\            plateau_capteurs.md (montage, résultats), brancher_modele_capteur.md,
+├── tests\           test_perception, test_rsim, run_all_tests
+├── docs\            plateau_capteurs.md (montage, résultats), brancher_modele_capteur.md, rsim.md (LiDAR simulés par RSim),
 │                    lidar_robosense.md, architectures_lidar.md (L1–L4), radars_reels.md (radars, R1–R4),
 │                    specs_capteurs_lidar_camera.xlsx (tableau LiDAR, caméras, radars, prix),
 │                    algorithmes.md (recensement des algorithmes), demo_reunion_algorithmes.md (démo),

@@ -1,4 +1,4 @@
-# 02 – ÉTAT ACTUEL (16/12/2026)
+# 02 – ÉTAT ACTUEL (17/12/2026)
 Format strict FAIT / EN COURS / À FAIRE / DÉCISIONS PRISES. Télégraphique. Chaque PR met à jour ce fichier.
 Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-Khepri.
 
@@ -47,6 +47,11 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
   - banc SU (`evaluation/scenario_unique`) : V8 0,69 kg (système 1,02 kg), dernière menace détectée à 47 m, préavis 2,7 s, 5/5 ; V1 et V8_AXE 130 m ; Airy seul 29 m (non conforme) ;
   - identification : classe dans le pisteur (fusion de classe Bayes de `trackerGNN`), étiquette caméra portée par l'objet mesuré par le LiDAR sur son rayon de visée, ligne identifiée par ses pylônes, vérité géométrique ; `identification_benchmark` sur SU : V8 5/5 menaces identifiées à ≥ 40 m (44–52 m), 2 mauvaises classes (conducteurs), 5 fausses alertes ; V8_AXE pareil mais 16 fausses alertes (la télé ne classe que ce que le LiDAR mesure) ; V1 2/5 (pylône hors champ télé) ; anciennes méthodes : 74–104 m, artefact de la caméra mono (distance ±15 %) : explique le « 8/11 à 40 m » du 09/12 ;
   - tests : `test_exigences` (nouveau), `test_cameras` + V8, `test_perception` (anciennes exigences explicites) ; `run_all_tests` OK, `tester_blocs(false)` 56/56 ; hypothèses H70–H85 mises à jour, H87–H95 (renumérotées : H80–H84 déjà pris).
+- 17/12 : LiDAR du tableau simulables par RSim (simulateur Rust léger, API AirSim, monde en blocs ; dépôt `bluesmart-robotics/rsim`, branche `novalta/lidar`) [RK] :
+  - `export_rsim(ARCH)` : settings.json RSim, mêmes grilles / portées selon ρ / bruits / fausses alarmes / montages que `sensor_model_lidar_raycast` ; `sensor_model_rsim` (même interface, `scenario_config(..., 'lidar_model', 'sensor_model_rsim')`) ; `ctx` porte la pose du plateau et le montage ;
+  - limite : `truth = 0` (monde en blocs sans identité d'obstacle) → métriques par menace non valables avec RSim ; hyp. H96–H97 ;
+  - concordance (réplique Python de `compare_rsim`, scène de 3 boîtes) : 9/9 couples capteur × boîte identiques (Airy, M1 Plus, EM4) ; coût sur 2 cœurs : Airy 24 ms / trame, EM4 0,9 s ;
+  - `test_rsim` et `compare_rsim` **non lancés sous MATLAB** (pas de MATLAB dans l'environnement de travail).
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
 - Arbitrages client : Q1, Q4, Q9, Q14, Q15, Q20–Q30, Q32.
@@ -68,6 +73,7 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]), acceptée par [RK]
 - P5 suite (option) : Doppler radar dans le pisteur ; régler P_D / fouillis JPDA et transitions IMM ; comparer `gospa_metric` à `trackGOSPAMetric` (`docs/algorithmes.md` § 8) [ML].
 - P6 : vitesse max sûre en simulation temporelle sur le scénario unique (Simulink : vol 3D animé en ligne droite, mais vitesse max encore calculée sur 1 trame) [RK].
 - P7 : AirSim caméra de profondeur + limite flux caméra ; décor du scénario unique (forêt, ligne HT, chantier) [ML].
+- RSim : lancer `runtests('tests/test_rsim.m')` puis `compare_rsim` sous MATLAB ; étape suivante : obstacles Novalta (cylindres, fils, sphères, mobiles, relief) dans RSim avec leur indice → `truth`, puis métriques par menace [RK].
 - Roulis des capteurs : aujourd'hui Simulink seulement ; à porter dans `sensor_architecture` et les campagnes MC si besoin [RK].
 - Ménage repo suite : fichiers .mat/.log versionnés (décider ensemble : résultats gardés ou non) ; renommer configs capteurs A–D (≠ architectures A–D soutenance 1) [ML].
 - Retiré 16/12 (simplification Novalta, gardé en option dans le code) : P3 scénario incendie, cas oiseaux, scénario menace latérale, fumée, nuit.

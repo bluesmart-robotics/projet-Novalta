@@ -11,9 +11,11 @@ function cfg = scenario_config(nom, varargin)
 %   nav (1 : pose du plateau estimée IMU + GNSS ; 0 : pose vraie),
 %   seed (7, bruit capteurs), assoc ('gnn'), mode ('central'), figures (true),
 %   scene ([] : géométrie nominale ; entier : tirage de la géométrie, cap de l'intrus en S3,
-%   oiseaux en S3b, pour les campagnes Monte-Carlo). Les constantes propres à chaque scénario sont ci-dessous.
+%   oiseaux en S3b, pour les campagnes Monte-Carlo), lidar_model ('' : modèle du catalogue ;
+%   'sensor_model_rsim' : LiDAR à grille simulés par RSim, docs\rsim.md).
+%   Les constantes propres à chaque scénario sont ci-dessous.
 o = struct('arch', 'C', 'smoke', 0, 'night', 0, 'filter', '', 'lidar360', 0, 'nav', 1, ...
-    'seed', 7, 'assoc', 'gnn', 'mode', 'central', 'scene', [], 'figures', true);
+    'seed', 7, 'assoc', 'gnn', 'mode', 'central', 'scene', [], 'figures', true, 'lidar_model', '');
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k + 1}; end
 V_ESSAIM = 50/3.6;
 % Altitudes : centre du PLATEAU porte-capteurs (la charge). Valeurs = ancienne altitude des drones
@@ -77,6 +79,7 @@ cfg.assoc = o.assoc; cfg.mode = o.mode;
 cfg.arch = o.arch; cfg.lidar360 = o.lidar360; cfg.nav = o.nav; cfg.V = V_ESSAIM; cfg.seed = o.seed;
 cfg.world_opt = {'smoke', o.smoke, 'night', o.night};
 cfg.figures = o.figures;
+cfg.lidar_model = o.lidar_model;
 if ~isempty(o.filter), cfg.filter = o.filter; end
 suffixe = '';
 if o.smoke > 0, suffixe = [suffixe sprintf('_fumee%02.0f', 10*o.smoke)]; end

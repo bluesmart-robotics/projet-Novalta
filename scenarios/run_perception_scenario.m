@@ -9,14 +9,16 @@ function R = run_perception_scenario(cfg)
 %     0 : pose vraie), arch ('C'), lidar360 (0 : LiDAR 360° sous le
 %     plateau en option), filter ('cv' | 'imm'), assoc ('gnn' | 'jpda'),
 %     mode ('central' | 'decentral'), seed (7), figures (true), confirm ([] : [3 5] de run_tracker),
-%     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre)
+%     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre),
+%     lidar_model ('' : modèle du catalogue ; 'sensor_model_rsim' : LiDAR à grille simulés par RSim,
+%     docs\rsim.md)
 %   R : PF (plateau), nav (pose estimée), world, S, D (détections, avec classe si caméra), TR (pistes),
 %       TI (identité par piste), M (métriques), I (identification des menaces), figs
 %   Les capteurs sont sur le plateau (la charge) ; la dynamique des drones n'est pas simulée.
 def = struct('name', 'S', 'env', 'foret', 'world_opt', {{}}, 'objects', [], ...
     'center', [0; 0], 'h', 60, 'V', 50/3.6, 'cap', 0, 'T', 30, 'nav', 1, 'arch', 'C', 'lidar360', 0, ...
     'filter', 'cv', 'seed', 7, 'figures', true, 'assoc', 'gnn', 'mode', 'central', 'D', [], ...
-    'verbose', true, 'window', []);
+    'verbose', true, 'window', [], 'lidar_model', '');
 fn = fieldnames(def); for k = 1:numel(fn), if ~isfield(cfg, fn{k}), cfg.(fn{k}) = def.(fn{k}); end, end
 
 % 1. Plateau porte-capteurs (trajectoire imposée, sans dynamique)
@@ -29,6 +31,7 @@ if ~isempty(cfg.objects)
 end
 % 3. Capteurs du plateau : position (IMU + GNSS -> pose estimée) puis perception
 S = init_sensor_params(cfg.arch, cfg.lidar360);
+if ~isempty(cfg.lidar_model), S.catalog = use_lidar_model(S.catalog, cfg.lidar_model); end
 nav = [];
 if cfg.nav
     nav = estimate_platform_pose(PF, S, cfg.T);

@@ -6,3 +6,6 @@ slprj/
 *.mexw64
 *~
 *.bak
+
+# settings.json générés pour RSim (export_rsim)
+/rsim/

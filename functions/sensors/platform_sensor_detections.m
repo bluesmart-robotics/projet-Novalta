@@ -48,7 +48,8 @@ for s = 1:numel(mounts)
         [pp, vs, Rbw] = platform_state(PF, t);
         Rm = rotz_(m.yaw)*roty_(-m.pitch);                      % montage capteur -> plateau
         ctx = struct('t', t, 'sp', pp + Rbw*m.r(:), 'Rs', Rbw*Rm, 'vs', vs, 'world', world, ...
-            'rs', rs, 'Tk', Tk, 'lidar_pts', opt.lidar_pts);
+            'rs', rs, 'Tk', Tk, 'lidar_pts', opt.lidar_pts, ...
+            'pp', pp, 'Rbw', Rbw, 'mount', m, 'mount_index', s);   % pose du plateau : sensor_model_rsim
         M = feval(modele, c, ctx);
         if isempty(M), continue, end
         if isempty(nav)                                         % pose vraie
