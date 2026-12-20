@@ -9,7 +9,10 @@ function R = run_perception_scenario(cfg)
 %     0 : pose vraie), arch ('C'), lidar360 (0 : LiDAR 360° sous le
 %     plateau en option), filter ('cv' | 'imm'), assoc ('gnn' | 'jpda'),
 %     mode ('central' | 'decentral'), seed (7), figures (true), confirm ([] : [3 5] de run_tracker),
-%     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre)
+%     D (détections à réutiliser, []), verbose, window ([] ou [t0 t1] : suivi sur une fenêtre),
+%     tracker (struct d'options de run_tracker : class_fusion, cam_mode, gate, delete, eps...),
+%     identite ('' : méthode par défaut de identifier_pistes | 'pisteur' | 'a_posteriori') ;
+%     arch peut aussi être une structure d'architecture (bloc Simulink « Fusion et suivi »)
 %   R : PF (plateau), nav (pose estimée), world, S, D (détections, avec classe si caméra), TR (pistes),
 %       TI (identité par piste), M (métriques), I (identification des menaces), figs
 %   Les capteurs sont sur le plateau (la charge) ; la dynamique des drones n'est pas simulée.
@@ -49,10 +52,16 @@ o = struct('filter', cfg.filter, 'assoc', cfg.assoc, 'mode', cfg.mode, 'z_min', 
     'center', @(t) platform_state(PF, t), 't1', cfg.T);
 if ~isempty(cfg.window), o.t0 = cfg.window(1); o.t1 = cfg.window(2); end   % suivi sur une fenêtre
 if isfield(cfg, 'confirm') && ~isempty(cfg.confirm), o.confirm = cfg.confirm; end   % logique de confirmation M/N du pisteur (run_tracker opt.confirm, défaut [3 5])
+if isfield(cfg, 'tracker') && isstruct(cfg.tracker)          % autres options du pisteur (bloc Fusion et suivi)
+    ft = fieldnames(cfg.tracker);
+    for k = 1:numel(ft), o.(ft{k}) = cfg.tracker.(ft{k}); end
+end
 tic; TR = run_tracker(D, o);
 if cfg.verbose, fprintf('[%s] suivi (%s/%s/%s) en %.1f s, %.0f groupes / pas en moyenne\n', cfg.name, cfg.filter, cfg.assoc, cfg.mode, toc, mean(TR.n_clusters)); end
 % 4b. Fusion d'identité par piste (identifier_pistes) puis identification des menaces
-TI = identifier_pistes(TR, P_id);
+methode = '';
+if isfield(cfg, 'identite'), methode = cfg.identite; end
+TI = identifier_pistes(TR, P_id, methode);
 % 5. Métriques
 M = perception_metrics(D, TR, PF, world, cfg.verbose, sprintf('%s - architecture %s', cfg.name, S.arch.name));
 I = identification_metrics(M, TI, world, PF, P_id, cfg.verbose);

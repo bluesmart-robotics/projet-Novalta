@@ -130,3 +130,23 @@ tc.verifyGreaterThan(R.premieres(2).d_cable, 30);
 tc.verifyLessThan(R.premieres(2).d_cable, 45);
 tc.verifyEqual(R.premieres(2).t_cable, 0);
 end
+
+% ----------------------------------------------------------------- fusion et suivi
+function testFusionSuiviBloc(tc)
+% Bloc « Fusion et suivi » (17/12) : la chaîne complète tourne sur le plateau du modèle (signal
+% des blocs capteurs) avec les algorithmes choisis ; sortie [id40, menaces, préavis, fausses alertes]
+P = sl_directions(); libre = P(strcmp({P.type}, 'libre')).libelle;
+[p, l, s] = sl_montage_defaut('lidar_rs_airy');
+D = [sl_capteur_bloc('lidar_rs_airy', p, l, s, libre, 0); ...
+     sl_capteur_bloc('cam_rpi_gs6', [0.5 0 0], 0, -10, libre, 0)];
+obj = SL_FusionSuivi('Duree', 4, 'Figures', false, ...
+    'Association', 'JPDA : association probabiliste conjointe (trackerJPDA)', ...
+    'Filtre', 'IMM : vitesse constante / accélération / virage (initekfimm)');
+tc.verifyWarning(@() step(obj, D), 'sl_fusion_suivi:classe');   % classe dans le pisteur : GNN seulement
+y = step(obj, D);
+tc.verifySize(y, [1 4]);
+R = evalin('base', 'R_fusion');
+tc.verifyEqual(R.cfg.assoc, 'jpda'); tc.verifyEqual(R.cfg.filter, 'imm');
+tc.verifyEqual(R.TI.methode, 'a_posteriori');
+tc.verifyEqual({R.S.arch.mounts.sensor}, {'lidar_rs_airy', 'cam_rpi_gs6'});
+end

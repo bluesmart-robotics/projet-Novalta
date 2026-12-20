@@ -59,6 +59,10 @@ end
 trackers = cell(1, nT);
 ol = opt; if strcmp(opt.mode, 'decentral') && ~isempty(opt.ldelete), ol.delete = opt.ldelete; end
 for i = 1:nT, trackers{i} = creer_pisteur(ol, i); end
+if classe && ~isprop(trackers{1}, 'ClassFusionMethod')
+    warning('run_tracker:classe', 'Fusion de classe indisponible pour ce pisteur (%s) : désactivée.', opt.assoc);
+    classe = false;
+end
 if classe
     for i = 1:nT
         trackers{i}.ClassFusionMethod = 'Bayes';
@@ -165,7 +169,9 @@ for k = 1:K
             if isstruct(a) && isfield(a, 'truth'), tr = a(1).truth; end
             if iscell(a) && ~isempty(a) && isstruct(a{1}) && isfield(a{1}, 'truth'), tr = a{1}.truth; end
             pc = [];
-            if classe, pc = double(trk_all(q).ObjectClassProbabilities(:)).'; end
+            if classe && isprop(trk_all(q), 'ObjectClassProbabilities') && ~isempty(trk_all(q).ObjectClassProbabilities)
+                pc = double(trk_all(q).ObjectClassProbabilities(:)).';
+            end
             s(end+1) = struct('id', double(trk_all(q).TrackID), 'pos', X(ip).', 'vel', X(iv).', ...
                 'P', trk_all(q).StateCovariance([ip iv], [ip iv]), 'truth', tr, 'age', trk_all(q).Age, 'pcls', pc); %#ok<AGROW>
         end

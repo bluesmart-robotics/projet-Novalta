@@ -1,9 +1,12 @@
-function construire_bibliotheque()
+function construire_bibliotheque(seulement)
 %CONSTRUIRE_BIBLIOTHEQUE  (Re)construit la bibliothèque Simulink « perception_charge_lib » et les
 %   modèles exemples à partir du catalogue des capteurs (sensor_catalog).
 %
 %       >> startup_sim
 %       >> construire_bibliotheque
+%       >> construire_bibliotheque({'exemple_V8'})   ne (re)construit QUE ces modèles exemples, à
+%                                                    partir de la bibliothèque existante (sans la
+%                                                    réécrire : pas de modification du .slx partagé)
 %
 %   À relancer après l'ajout ou la modification d'un capteur dans le catalogue : chaque capteur
 %   du catalogue devient un bloc. Produit dans ce dossier :
@@ -18,6 +21,9 @@ function construire_bibliotheque()
 %                                 1 thermique, 1 événementielle, 1 télémètre) : on choisit le modèle
 %                                 de chaque emplacement dans sa liste, ou « (aucun capteur) » pour le
 %                                 vider, puis Run
+%   Bloc « Fusion et suivi » (SL_FusionSuivi, depuis le 17/12) : chaîne complète localisation +
+%   fusion + suivi + identification + risque sur un scénario, algorithmes au choix dans le bloc ;
+%   posé dans chaque modèle exemple et dans le banc (sous les autres analyses).
 %   Familles de blocs : LiDAR, radars, caméras (visible, stéréo, ToF), caméras thermiques,
 %   caméras événementielles, télémètres laser ; un bloc « au choix » par famille.
 %   Chaque bloc capteur se règle par double-clic : modèle, direction (liste : avant, gauche, bas…
@@ -29,6 +35,14 @@ clear sl_catalogue
 K = sl_catalogue();
 lib = 'perception_charge_lib';
 exemples = definir_exemples();
+if nargin >= 1 && ~isempty(seulement)            % exemples seulement, bibliothèque inchangée
+    exemples = exemples(ismember({exemples.nom}, cellstr(seulement)));
+    if isempty(exemples), error('construire_bibliotheque:exemple', 'Exemple inconnu.'); end
+    load_system(fullfile(ici, [lib '.slx']));
+    for e = exemples, fermer(e.nom); creer_exemple(e, lib, ici); end
+    close_system(lib, 0);
+    return
+end
 for e = exemples, fermer(e.nom); end
 fermer('banc_architectures');
 fermer(lib);
@@ -92,8 +106,11 @@ bloc_analyse(lib, 'Vue 3D', 'SL_Vue3D', [xr 545 xr + 180 615]);
 bloc_analyse(lib, 'Vol 3D animé', 'SL_Vol3D', [xr 640 xr + 180 710]);
 bloc_analyse(lib, 'Bilan du plateau', 'SL_Budget', [xr 735 xr + 180 795]);
 bloc_analyse(lib, 'Vitesse max sûre', 'SL_VitesseMax', [xr 820 xr + 180 880]);
-note(lib, 'Vue 3D et Vol 3D animé : entrée 1 = plateau, entrée 2 = scène.', [xr 900], 11, false);
-note(lib, 'Bilan : [kg, W, k€] ; Vitesse max : km/h (relier un bloc Display).', [xr 920], 11, false);
+bloc_analyse(lib, 'Fusion et suivi', 'SL_FusionSuivi', [xr 905 xr + 180 975]);
+note(lib, 'Vue 3D et Vol 3D animé : entrée 1 = plateau, entrée 2 = scène.', [xr 995], 11, false);
+note(lib, 'Bilan : [kg, W, k€] ; Vitesse max : km/h (relier un bloc Display).', [xr 1015], 11, false);
+note(lib, ['Fusion et suivi : algorithmes au choix (double-clic) ; sortie [identifiées à 40 m, ' ...
+    'menaces, préavis min s, fausses alertes].'], [xr 1035], 11, false);
 set_param(lib, 'Lock', 'on');
 save_system(lib, fullfile(ici, [lib '.slx']));
 fprintf('Bibliothèque enregistrée : %s (%d capteurs)\n', fullfile(ici, [lib '.slx']), numel(K.cles));
@@ -121,6 +138,10 @@ E(end+1) = struct('nom', 'exemple_R3', 'titre', ...
     'R3 (pour comparaison) : radar ARS 548 + 2 LiDAR EMX empilés à +6° / -6°', ...
     'capteurs', {{ {'lidar_rs_emx', [0.6 0 0.05], 0, 6}, {'lidar_rs_emx', [0.6 0 -0.15], 0, -6}, ...
     {'radar_ars548', [0.5 0 -0.3], 0, -5} }});
+E(end+1) = struct('nom', 'exemple_V8', 'titre', ...
+    'V8 (base 16/12) : Airy + 3 caméras GS 6 mm (0°, +45°, -45°) ; bloc Fusion et suivi sur le scénario unique', ...
+    'capteurs', {{ {'lidar_rs_airy'}, {'cam_rpi_gs6', [0.5 0 0], 0, -10}, ...
+    {'cam_rpi_gs6', [0.354 0.354 0], 45, -10}, {'cam_rpi_gs6', [0.354 -0.354 0], -45, -10} }});
 % architectures légères avec caméras et télémètres réels (docs\cameras_reelles.md)
 E(end+1) = struct('nom', 'exemple_V1', 'titre', ...
     'V1 : Airy + caméra télé global shutter Raspberry Pi 16 mm (léger et bon marché)', ...
@@ -203,6 +224,16 @@ add_line(mdl, 'Plateau capteurs/1', 'Bilan du plateau/1', 'autorouting', 'smart'
 add_line(mdl, 'Plateau capteurs/1', 'Vitesse max sûre/1', 'autorouting', 'smart');
 add_line(mdl, 'Bilan du plateau/1', 'Masse kg, puissance W, prix k€/1', 'autorouting', 'smart');
 add_line(mdl, 'Vitesse max sûre/1', 'Vitesse max en km par h/1', 'autorouting', 'smart');
+% Fusion et suivi : bloc MATLAB System posé directement (pas de lien vers la bibliothèque), pour
+% que les modèles exemples fonctionnent même avec une bibliothèque d'avant le 17/12
+b = [mdl '/Fusion et suivi'];
+add_block('simulink/User-Defined Functions/MATLAB System', b, 'Position', [xa ya + 410 xa + 180 ya + 480]);
+set_param(b, 'System', 'SL_FusionSuivi', 'BackgroundColor', 'cyan');
+set_param(b, 'NomFichier', nom_fichiers);
+add_block('simulink/Sinks/Display', [mdl '/Identifiées 40 m, menaces, préavis s, fausses alertes'], ...
+    'Position', [xa + 250 ya + 415 xa + 470 ya + 475]);
+add_line(mdl, 'Plateau capteurs/1', 'Fusion et suivi/1', 'autorouting', 'smart');
+add_line(mdl, 'Fusion et suivi/1', 'Identifiées 40 m, menaces, préavis s, fausses alertes/1', 'autorouting', 'smart');
 end
 
 function regler_pose(b, pos, lacet, site)

@@ -3,6 +3,7 @@ function S = init_sensor_params(arch, lidar360)
 %
 %   S = init_sensor_params()                 architecture 'C' (retenue), sans LiDAR 360°
 %   S = init_sensor_params('D', 1)           architecture D + LiDAR Mid-360 sous le plateau
+%   S = init_sensor_params(A)                A : structure d'architecture (sensor_architecture, sl_architecture)
 %   S.arch        : architecture du plateau (sensor_architecture), S.catalog : sensor_catalog
 %   S.lidar360    : 1 si un LiDAR Mid-360 retourné est ajouté sous le plateau (platform_sensor_detections)
 %   Le reste de S décrit le kit de navigation (IMU, GNSS, ToF...) du scénario hérité S1.
@@ -19,7 +20,8 @@ function S = init_sensor_params(arch, lidar360)
 if nargin < 1 || isempty(arch), arch = 'C'; end
 if nargin < 2, lidar360 = 0; end
 S.catalog = sensor_catalog();
-S.arch = sensor_architecture(arch);
+if isstruct(arch), S.arch = arch;                 % architecture déjà construite (Simulink, composée)
+else, S.arch = sensor_architecture(arch); end
 S.lidar360 = lidar360;
 
 % --- Référence géographique (hypothèse : région de Toulouse) ---------------------

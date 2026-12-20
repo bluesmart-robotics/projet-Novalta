@@ -28,6 +28,7 @@ Modèles prêts à lancer :
 | `exemple_V1` | V1 : Airy + caméra télé global shutter Raspberry Pi 16 mm |
 | `exemple_V3` | V3 : Airy + stéréo longue base maison (2 caméras GS 16 mm, base 50 cm) |
 | `exemple_V4` | V4 : Airy + caméra RPi GS 16 mm + télémètre TF03 dans l'axe |
+| `exemple_V8` | **V8 (base 16/12)** : Airy + 3 caméras RPi GS 6 mm (0°, +45°, −45°), avec le bloc **Fusion et suivi** |
 
 Les figures sont enregistrées dans `simulink\figures\` (`<modèle>_champs.png`, `_3d.png`, `_cote.png`, `_vitesse.png`, et la vidéo `_vol.mp4`). Le détail du bilan s'affiche dans la fenêtre de commande. Le Run complet d'un exemple prend 1 à 2 minutes, surtout pour la vue 3D et le vol animé ; pour aller plus vite, commenter ces blocs (clic droit, Comment Out).
 
@@ -125,6 +126,28 @@ Le plus simple est de partir du banc ou d'un exemple et de l'enregistrer sous un
 - La portée par classe d'obstacle est celle du catalogue (modèle objet).
 - On garde la classe la plus limitante parmi terrain / arbre, pylône / mât, ligne et drone.
 
+## Fusion et suivi (bloc `SL_FusionSuivi`, depuis le 17/12)
+
+Le bloc fait tourner **la chaîne complète du simulateur** (la même que `run_perception_scenario` / `run_SU`) avec les capteurs du plateau du modèle : localisation de la charge (EKF), détections des capteurs sur un scénario, classe par caméra, regroupement, pisteur, identité, risque de collision, métriques Novalta. Entrée : « Plateau capteurs ». Sortie (bloc Display) : `[menaces identifiées à ≥ 40 m, menaces, préavis minimal (s), fausses alertes]`. Le résultat complet est dans la variable `R_fusion` (pistes `R_fusion.TR`, identités `R_fusion.TI`, métriques `R_fusion.M`, `R_fusion.I`).
+
+Double-clic sur le bloc pour **changer les algorithmes** :
+
+| Réglage | Choix | Ce que ça change |
+|---|---|---|
+| Scénario | SU (défaut), S2, S3, S3b | scène et menaces (`scenario_config`) |
+| Localisation de la charge | EKF `insfilterMARG` (IMU + magnétomètre + GNSS) ; pose vraie | erreur de position et de cap reportée sur chaque détection |
+| Association | GNN (`trackerGNN`) ; JPDA (`trackerJPDA`) | une mesure par piste, au meilleur appariement global ; ou mélange pondéré des mesures possibles |
+| Filtre de chaque piste | EKF vitesse constante ; IMM (vitesse constante / accélération / virage) | prédiction pour un objet fixe ou qui manœuvre |
+| Architecture de fusion | centralisée (1 pisteur) ; décentralisée (1 pisteur par capteur + `trackFuser`) | où se fait la fusion |
+| Classe dans le pisteur | fusion de classe Bayes (toolbox) ; aucune | la classe entre dans l'association (GNN centralisé seulement) |
+| Étiquette caméra | guidée par le LiDAR ; groupe 3D | à quel objet va l'avis d'une caméra mono |
+| Identité | probabilités du pisteur ; a posteriori (09/12) | comment l'identité d'une piste est calculée |
+| Réglages du pisteur | seuil d'association (50), confirmation (3 sur 5), suppression (20 sur 25), rayon de regroupement (2,5 m) | réactivité contre fausses pistes |
+
+Une combinaison non prise en charge (classe dans le pisteur avec JPDA ou en décentralisé) est corrigée avec un avertissement : l'identité est alors calculée a posteriori. Durée d'un Run sur SU : 1 à 2 minutes. Hors Simulink : `[R, y] = sl_fusion_suivi(sensor_architecture('V8'), struct('assoc', 'jpda', 'filtre', 'imm'))`.
+
+**Bibliothèque** : le bloc est ajouté à `perception_charge_lib.slx` et au banc par `construire_bibliotheque`, à relancer après avoir prévenu l'autre membre (fichier binaire). En attendant, `exemple_V8.slx` le contient déjà (bloc MATLAB System posé directement), et on peut en poser un dans n'importe quel modèle : bloc *MATLAB System*, `System` = `SL_FusionSuivi`.
+
 ## Comparer beaucoup d'architectures en quelques secondes
 
 ```matlab
@@ -157,7 +180,8 @@ Le script fait le même calcul que les blocs Bilan et Vitesse max, sans Simulink
 
 - **Câbles fins** : la vitesse max utilise la portée du catalogue. Celle-ci ne tient pas compte de la géométrie : un câble de 2,5 cm peut passer entre deux nappes d'un LiDAR peu résolu. C'est la vue 3D qui le montre. Dans la scène BTP, sur une trame, l'Airy touche 6 points sur les câbles, contre environ 400 pour le MX et environ 2 000 pour chaque EMX.
 - **Caméras** : les portées viennent du modèle « pixels sur cible » calé sur les caméras génériques (`docs\cameras_reelles.md`). Une caméra mono ne mesure pas la distance : elle l'estime à ±15 %. Elle ne fonctionne que de jour. Un télémètre mesure la distance mais dans un faisceau de 0,5° : seul, il ne protège pas l'enveloppe.
-- **Vol animé simple** : la trajectoire est une ligne droite en palier. Il n'y a ni pisteur, ni balancement, ni distorsion due au mouvement pendant une trame. La caméra événementielle y est traitée comme une caméra. La simulation complète dans le temps reste dans les scripts MATLAB (`run_mc_campaign`).
+- **Vol animé simple** : la trajectoire est une ligne droite en palier. Il n'y a ni pisteur, ni balancement, ni distorsion due au mouvement pendant une trame. La caméra événementielle y est traitée comme une caméra. Le pisteur et la fusion sont dans le bloc **Fusion et suivi** (scénarios MATLAB, pas la scène Simulink).
+- **Fusion et suivi** : le bloc utilise les scènes des scénarios MATLAB (SU, S2, S3, S3b), pas le bloc « Scène » ; le roulis des capteurs n'y est pas pris en compte (lacet et site seulement).
 - **Roulis** : il est pris en compte dans les blocs Simulink (schéma, vues 3D, vol, bilan, vitesse max). Les scripts du simulateur principal (`sensor_architecture`, campagnes Monte-Carlo) n'utilisent que le lacet et le site.
 - **Données manquantes du catalogue** :
   - prix inconnus (E2, DRVEGRD) ;
@@ -171,7 +195,8 @@ Le script fait le même calcul que les blocs Bilan et Vitesse max, sans Simulink
 | `banc_architectures.slx` | banc à 10 emplacements câblés |
 | `exemple_*.slx` | modèles prêts à lancer |
 | `tester_blocs.m` | vérifie chaque bloc capteur |
-| `construire_bibliotheque.m` | (re)construit la bibliothèque, le banc et les exemples depuis le catalogue |
+| `construire_bibliotheque.m` | (re)construit la bibliothèque, le banc et les exemples depuis le catalogue ; `construire_bibliotheque({'exemple_V8'})` : un exemple seul, sans toucher à la bibliothèque |
+| `SL_FusionSuivi.m`, `sl_fusion_suivi.m` | bloc Fusion et suivi et son calcul |
 | `comparer_architectures.m` | comparaison rapide, figure et tableau |
 | `SL_Vue3D.m`, `SL_Vol3D.m`, `SL_Budget.m`, `SL_VitesseMax.m` | blocs d'analyse (System objects, exécution interprétée) |
 | `sl_catalogue.m`, `sl_capteur_bloc.m`, `sl_montage_defaut.m` | capteurs du catalogue et masque des blocs |
