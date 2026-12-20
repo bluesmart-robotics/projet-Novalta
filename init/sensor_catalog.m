@@ -173,6 +173,9 @@ C.cpu_orin_nano.price_eur = 399/EUR_USD;          % Orin Nano Super, kit de dév
 C.cpu_agx_orin.label = 'Calculateur central'; C.cpu_agx_orin.ref = 'NVIDIA Jetson AGX Orin 64 Go';
 C.cpu_agx_orin.kind = 'compute'; C.cpu_agx_orin.mass = 0.65; C.cpu_agx_orin.power = 40;
 C.cpu_agx_orin.price_eur = 2999/EUR_USD;          % module 64 Go, tarif 1 000 pcs (juillet 2026)
+C.cpu_pi5_hailo8.label = 'Calculateur embarqué sobre'; C.cpu_pi5_hailo8.ref = 'Raspberry Pi 5 8 Go + AI HAT+ 26 TOPS (Hailo-8)';
+C.cpu_pi5_hailo8.kind = 'compute'; C.cpu_pi5_hailo8.mass = 0.10; C.cpu_pi5_hailo8.power = 10; % hyp. : Pi 5 + HAT + dissipateur, 4-12 W (Pi) + ~2,5 W (Hailo)
+C.cpu_pi5_hailo8.price_eur = (80 + 110)/EUR_USD;  % prix de liste Pi 5 8 Go + AI HAT+ 26 TOPS (12/2026)
 
 % ---------------------------------------------------------------- Capteurs de la charge (option)
 % Somme de l'existant (init_sensor_params) : IMU, GNSS, baro, Mid-360, 4 ToF, ultrason, radio
@@ -203,6 +206,15 @@ for k = 1:numel(f), C.(f{k}) = R.(f{k}); end
 % make_camera_catalog (voir docs\cameras_reelles.md).
 if exist('sensor_catalog_camera', 'file') == 2
     R = sensor_catalog_camera();
+    f = fieldnames(R);
+    for k = 1:numel(f), C.(f{k}) = R.(f{k}); end
+end
+
+% ---------------------------------------------------------------- Kits multi-caméras (hors classeur)
+% Kit Arducam B0331 (4 x OV9782 synchronisées, 1 sortie MIPI) : C.cam_ard_ov9782_<objectif>,
+% écrits à la main dans init\sensor_catalog_camera_kits.m (voir docs\kit_arducam.md)
+if exist('sensor_catalog_camera_kits', 'file') == 2
+    R = sensor_catalog_camera_kits();
     f = fieldnames(R);
     for k = 1:numel(f), C.(f{k}) = R.(f{k}); end
 end

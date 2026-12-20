@@ -1,4 +1,4 @@
-# 02 – ÉTAT ACTUEL (17/12/2026)
+# 02 – ÉTAT ACTUEL (20/12/2026)
 Format strict FAIT / EN COURS / À FAIRE / DÉCISIONS PRISES. Télégraphique. Chaque PR met à jour ce fichier.
 Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-Khepri.
 
@@ -51,6 +51,12 @@ Initiales entre crochets quand l'auteur est connu : [ML] Maxime Lebrat, [RK] Ro-
   - listes au double-clic : scénario (SU, S2, S3, S3b), localisation (EKF / vraie), association (GNN / JPDA), filtre (EKF CV / IMM), fusion (centralisée / décentralisée `trackFuser`), classe (Bayes toolbox / aucune), étiquette caméra (guidée LiDAR / groupe 3D), identité (pisteur / a posteriori), seuils pisteur ; combinaison non prise en charge → avertissement + identité a posteriori ;
   - `exemple_V8.slx` (Airy + 3 × GS 6 mm + bloc) ; `construire_bibliotheque({'exemple_V8'})` construit un exemple sans toucher la bibliothèque ; `perception_charge_lib.slx` non modifiée ;
   - `run_perception_scenario` accepte `cfg.tracker`, `cfg.identite`, architecture en struct ; doc `simulink/README.md` ; test `testFusionSuiviBloc`.
+- 20/12 : kit caméras Arducam B0331 (4 × OV9782 synchronisées, 1 sortie MIPI) [RK] :
+  - `init/sensor_catalog_camera_kits.m` (hors classeur, à reporter après accord) : `cam_ard_ov9782_28` (75°), `_5mm` (42°), `_6mm` (35,5°) ; calculateur `cpu_pi5_hailo8` + règle `choisir_calculateur(A,'pi5')` ;
+  - archis K2 (2 × 75°), K3 (3 × 42°), K4 (4 × 35,5°) + Airy, Pi 5 + Hailo-8 ; `scenarios/etude_kit_arducam.m` ;
+  - SU (graine 7) : V8 5/5, 2,2 s, 5 FA ; K2 4/5, 1,4 s ; K3 5/5, 2,0 s (< 2,2 s) ; **K4 5/5 à ≥ 40 m, 2,9 s, 4 FA, ident. théorique 52 m, ±70°, 0,68 kg / 25 W / 1,4 k€ (Pi 5)** ; `docs/kit_arducam.md`.
+- 20/12 : `docs/architecture_perception.md` : architecture retenue, E/S des blocs, format de la liste d'objets proposé, algo de fusion, hypothèses [RK].
+
 
 ## EN COURS
 - Prise en compte retours 02/12 (P1–P7), recentrés sur le scénario unique 16/12.
@@ -74,6 +80,9 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]), acceptée par [RK]
 - P6 : vitesse max sûre en simulation temporelle sur le scénario unique (Simulink : vol 3D animé en ligne droite, mais vitesse max encore calculée sur 1 trame) [RK].
 - P7 : AirSim caméra de profondeur + limite flux caméra ; décor du scénario unique (forêt, ligne HT, chantier) [ML].
 - Bloc « Fusion et suivi » dans `perception_charge_lib.slx` et le banc : reconstruction complète (`construire_bibliotheque`) après accord [ML] (fichier binaire) ; scène Simulink forêt + chantier à brancher dessus [RK].
+- Kit Arducam : reporter les caméras OV9782 au classeur (après accord [ML]) ; Monte-Carlo K4 vs V8 ; caméras latérales à −15° (champ V) ; mesurer YOLO 4 × 1280 × 800 à 10 Hz sur Pi 5 + Hailo-8 [RK].
+- Interface YOLO : le modèle caméra du simulateur doit sortir le format YOLO brut (boîtes px, class_id, score), rattachement aux objets dans la fusion, pour brancher un vrai YOLO sans rien changer [RK].
+- AirSim : acquisition temps réel (surveillance des points décalés) → dataset → calcul des déplacements hors ligne ; cluster Centaure EMSE (nœud visu Quadro P4000, GPU P100/A100) : demander l'accès [ML].
 - Roulis des capteurs : aujourd'hui Simulink seulement ; à porter dans `sensor_architecture` et les campagnes MC si besoin [RK].
 - Ménage repo suite : fichiers .mat/.log versionnés (décider ensemble : résultats gardés ou non) ; renommer configs capteurs A–D (≠ architectures A–D soutenance 1) [ML].
 - Retiré 16/12 (simplification Novalta, gardé en option dans le code) : P3 scénario incendie, cas oiseaux, scénario menace latérale, fumée, nuit.
@@ -104,3 +113,4 @@ Répartition proposée 16/12 [ML] (Antoine = Ro-Khepri [RK]), acceptée par [RK]
 - 16/12 (Novalta, rapporté par [ML]) : simulation simplifiée, un seul scénario : l'essaim traverse une forêt avec une ligne HT, puis arrive sur le chantier. Cas oiseaux, incendie / fumée, nuit retirés de l'étude (gardés en option dans le simulateur, non évalués).
 - 16/12 (équipe) : prochaine réunion Novalta centrée sur les algorithmes et les blocs MATLAB / Simulink utilisés ; présentation en direct du simulateur pour montrer et expliquer ce qui est fait.
 - 16/12 (Novalta, rapporté par [ML]) : base LiDAR + caméras = priorité ; solution caméra + radar écartée (trop coûteuse), gardée en option dans le simulateur et dans `docs/archi_camera_radar.md`.
+- 20/12 (équipe, retours Safran rapportés par [RK]) : interface vers l'essaim gérée par Safran, nous proposons la liste d'objets (`docs/architecture_perception.md`) ; câbles HT déduits des pylônes (confirmé) ; caméras = classification seule (détection et localisation par le LiDAR) ; caméras légèrement décalées acceptées, recalage sur l'horloge GPS ; pas de stéréo exigée ; caméras = kit Arducam synchronisé ; calculateur visé Raspberry Pi 5 + NPU, à confirmer par la puissance nécessaire ; calcul centralisé sur la charge.

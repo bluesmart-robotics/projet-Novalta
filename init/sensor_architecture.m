@@ -44,6 +44,8 @@ function A = sensor_architecture(nom, regle_calculateur)
 %         V8 : Airy + 3 caméras RPi GS 6 mm (45°) à 0° / +45° / -45°, site -10° : identification
 %              sur H ±67° (base proposée 09/12, docs\choix_architecture_40m.md)
 %         V8_AXE : V8 + caméra télé GS 16 mm dans l'axe (au-delà de ~50 m)
+%   A = sensor_architecture('K2' | 'K3' | 'K4')  Airy + kit Arducam B0331 synchronisé (1 sortie
+%         MIPI), calculateur Raspberry Pi 5 + Hailo-8 : 2 x 75°, 3 x 42°, 4 x 35° (docs\kit_arducam.md)
 %       Compositions libres : 'LIDAR_AIRY+cam_rpi_gs16+telem_tf03_180', 'V1+cam_boson640_18'...
 %   A.name, A.label, A.mounts (struct : sensor, yaw, pitch, r), A.computer
 %   Calculateur : choisir_calculateur(A, regle_calculateur) ; regle_calculateur 'nano' (défaut
@@ -210,6 +212,23 @@ switch upper(nom)
         A = legere_({'lidar_rs_airy', 'cam_rpi_gs16'}, 'cpu_orin_nano', ...
             'V8_AXE - V8 + télé dans l''axe : Airy + 3 x RPi GS 6 mm + RPi GS 16 mm');
         A = trois_gs6_(A);
+    case 'K2'
+        % kit Arducam B0331, objectif d'origine 2,8 mm (75°) : 2 caméras à ±30° couvrent ±67°
+        % mais ~12 px sur un arbre à 40 m (identification vers 24 m, hyp. 20 px)
+        A = legere_({'lidar_rs_airy'}, 'cpu_pi5_hailo8', ...
+            'K2 - Kit Arducam : Airy + 2 x OV9782 2,8 mm (±30°)');
+        A = kit_(A, 'cam_ard_ov9782_28', [30 -30]);
+    case 'K3'
+        % kit Arducam B0331, objectifs M12 5 mm (~42°) : 3 caméras à 0° et ±42° couvrent ±63°
+        A = legere_({'lidar_rs_airy'}, 'cpu_pi5_hailo8', ...
+            'K3 - Kit Arducam : Airy + 3 x OV9782 5 mm (0°, ±42°)');
+        A = kit_(A, 'cam_ard_ov9782_5mm', [0 42 -42]);
+    case 'K4'
+        % kit Arducam B0331 complet, objectifs M12 6 mm (~35°) : 4 caméras à ±17,5° et ±52,5°
+        % couvrent ±70° avec ~25 px sur un arbre à 40 m
+        A = legere_({'lidar_rs_airy'}, 'cpu_pi5_hailo8', ...
+            'K4 - Kit Arducam : Airy + 4 x OV9782 6 mm (±17,5°, ±52,5°)');
+        A = kit_(A, 'cam_ard_ov9782_6mm', [17.5 -17.5 52.5 -52.5]);
     otherwise
         A = architecture_composee(nom);
         return
@@ -254,7 +273,7 @@ if isscalar(parts) && startsWith(upper(nom), 'C_') && isfield(C, ['radar_' lower
 end
 if numel(parts) < 2
     error('sensor_architecture:nom', ['Architecture inconnue : %s (A, B, C, D, C_LARGE, C4_EXT, C4_2R, ' ...
-        'L1 à L4, R1 à R4, V1 à V8, V8_AXE, LIDAR_<ID>, RADAR_<ID>, CAM_<ID>, TELEM_<ID>, C_<ID radar>, ou ' ...
+        'L1 à L4, R1 à R4, V1 à V8, V8_AXE, K2 à K4, LIDAR_<ID>, RADAR_<ID>, CAM_<ID>, TELEM_<ID>, C_<ID radar>, ou ' ...
         '<ARCH>+<capteur>[@lacet[@site]])'], nom);
 end
 A = archi_(parts{1});
@@ -304,6 +323,16 @@ function A = trois_gs6_(A)
 % ajoute 3 caméras RPi GS 6 mm à 0°, +45° et -45° de lacet, site -10°, au bord du plateau
 for yaw = [0 45 -45]
     m = montage(sensor_catalog(), 'cam_rpi_gs6');
+    m.yaw = deg2rad(yaw); m.pitch = deg2rad(-10);
+    m.r = [0.5*cosd(yaw); 0.5*sind(yaw); 0];
+    A.mounts(end+1) = m;
+end
+end
+
+function A = kit_(A, cam, lacets)
+% ajoute les caméras d'un kit synchronisé aux lacets donnés [°], site -10°, au bord du plateau
+for yaw = lacets
+    m = montage(sensor_catalog(), cam);
     m.yaw = deg2rad(yaw); m.pitch = deg2rad(-10);
     m.r = [0.5*cosd(yaw); 0.5*sind(yaw); 0];
     A.mounts(end+1) = m;

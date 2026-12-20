@@ -1,6 +1,7 @@
-# 03 – QUESTIONS CLIENT (Safran) – mise à jour 16/12/2026
+# 03 – QUESTIONS CLIENT (Safran) – mise à jour 20/12/2026
 Questions claires, orientées décision, sans jargon, options A/B. Quand le client répond : décision → 02_ETAT_ACTUEL.md, question supprimée ici.
 08/12 : réponses Novalta → Q7, Q11, Q12, Q13, Q16, Q18, Q19 résolues (voir 02, DÉCISIONS PRISES) ; Q17 rendue à l'équipe (comparer caméra + radar, voir 02, À FAIRE) ; Q4 réduite à l'énergie ; Q25 à Q30 ajoutées.
+20/12 : Q5 résolue (calcul centralisé sur la charge, voir 02) ; Q23 : niveau toujours inconnu, caméras limitées à la classification.
 
 1. Sur quels critères comparer les architectures de perception ?
    Constat 02/12 : Safran insiste sur coût, masse et consommation.
@@ -10,8 +11,6 @@ Questions claires, orientées décision, sans jargon, options A/B. Quand le clie
 4. La fonction perception a-t-elle sa propre batterie, et pour quelle durée de vol ?
    Constat 08/12 : plafond de 5 kg pour tout le système (capteurs, IMU, batteries, calculateurs). Sans batterie, nos versions légère et radar font 0,7 à 1,2 kg pour 25 à 50 W ; la masse de batterie dépend de la durée de vol.
    A : batterie dédiée, durée de vol donnée par Safran. B : alimentation par l'essaim (pas de batterie dans les 5 kg).
-5. Où se fait le calcul de la perception ?
-   A : centralisé sur une carte embarquée unique (plateau). B : réparti sur chaque drone.
 6. Que sait-on de la liaison radio entre drones ?
    A : nous prenons une hypothèse standard (quelques Mb/s, < 50 ms). B : Safran fournit ses valeurs.
 8. Quelle phase de mission est prioritaire ?

@@ -219,3 +219,6 @@ Déjà posées (`suivi/03_QUESTIONS_CLIENT.md`, PR #1) : voir les renvois Q3 à 
 7. **H93** : matrice de confusion d'une détection : q(n) sur la diagonale, (1 − q)/(K − 1) ailleurs (fusion de classe Bayes de `trackerGNN`, poids de la classe 0,7 par défaut toolbox).
 8. **H94** : identification d'une ligne HT = identification d'un de ses deux pylônes (Novalta : câbles déduits des pylônes) ; distance comptée jusqu'au conducteur.
 9. **H95** : scénario unique (Novalta 16/12, géométrie [ML], `docs/scenario_unique.md`) + un grand arbre de 46 m en lisière sur la route (ajout [RK], seule menace « arbre » : les autres arbres sont sous la tranche de vol) (`scenario_config('SU')`).
+10. **H96** : objectifs M12 5 mm / 6 mm sur les OV9782 du kit Arducam B0331 ; champ calculé pour un capteur 3,84 × 2,40 mm sans distorsion (`sensor_catalog_camera_kits`, `docs/kit_arducam.md`).
+11. **H97** : kit Arducam : 0,06 kg et 0,7 W par caméra (carte Camarray comprise), ~300 $ le kit + 15 € par objectif ; détection, bruit, latence = RPi GS.
+12. **H98** : calculateur Raspberry Pi 5 8 Go + AI HAT+ 26 TOPS : 0,10 kg, 10 W, 190 $ ; suffisant si ≤ 1,5 Mpts/s LiDAR et ≤ 4 caméras (`choisir_calculateur(A,'pi5')`), à mesurer.

@@ -8,6 +8,9 @@ function [cle, info] = choisir_calculateur(A, regle)
 %        LiDAR total <= 1,5 Mpts/s et au plus 4 caméras (classification des seules zones
 %        désignées par le LiDAR, docs\identification.md § 7) ; au-delà AGX Orin, signalé
 %        (info.hors_nano = true : AGX écarté ou non, Q20) ;
+%     'pi5' (17/12 -> 20/12) : Raspberry Pi 5 + AI HAT+ 26 TOPS (Hailo-8) dans les mêmes limites
+%        que 'nano' (<= 1,5 Mpts/s, <= 4 caméras ; YOLO sur le NPU, LiDAR et pisteur sur le CPU,
+%        hyp. à mesurer) ; au-delà AGX Orin, signalé ;
 %     'historique' : ancienne règle de sl_bilan (Nano <= 1,5 Mpts/s et 1 caméra, NX <= 6 Mpts/s,
 %        AGX au-delà) ;
 %   info.pps (points / s LiDAR), info.cameras (nombre de caméras), info.hors_nano.
@@ -29,6 +32,13 @@ switch lower(regle)
             cle = 'cpu_agx_orin';
             info.hors_nano = true;
         end
+    case 'pi5'
+        if pps <= 1.5e6 && ncam <= 4
+            cle = 'cpu_pi5_hailo8';
+        else
+            cle = 'cpu_agx_orin';
+            info.hors_nano = true;
+        end
     case 'historique'
         if pps <= 1.5e6 && ncam <= 1
             cle = 'cpu_orin_nano';
@@ -38,7 +48,7 @@ switch lower(regle)
             cle = 'cpu_agx_orin';
         end
     otherwise
-        error('choisir_calculateur:regle', 'Règle inconnue : %s (nano, historique)', regle);
+        error('choisir_calculateur:regle', 'Règle inconnue : %s (nano, pi5, historique)', regle);
 end
 end
 
